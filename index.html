@@ -202,7 +202,12 @@ button.status-row { grid-template-columns: 12px minmax(0,1fr) auto; gap: 10px; m
 .pagination { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; color: var(--text-2); } .pag-controls { display: flex; align-items: center; gap: 6px; }
 .pag-btn { width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--border); display: grid; place-items: center; } .pag-btn:hover { background: var(--hover); } .pag-btn:disabled { opacity: .35; pointer-events: none; }
 
+.table-row.fresh { background: var(--primary-pale); box-shadow: inset 3px 0 0 var(--primary); } [dir=rtl] .table-row.fresh { box-shadow: inset -3px 0 0 var(--primary); } .new-n { background: var(--primary); color: #fff; border-radius: 9px; padding: 1px 7px; font-size: 12px; font-weight: 700; margin-inline-start: 4px; }
+
 /* النماذج */
+.for-center { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border: 1.5px solid var(--primary-ink); border-radius: 12px; background: var(--primary-pale); color: var(--primary-ink); font-weight: 600; } .for-center .form-select { width: auto; min-width: 190px; max-width: 320px; } .for-center label { white-space: nowrap; }
+.form-grid.order-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px 14px; } .form-field.two { grid-column: span 2; } .order-grid .form-field.full { grid-column: span 3; } @media (min-width: 1181px) { #pages:has(.order-page) { padding-bottom: 0; } } .order-grid .form-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #tcTypeHint { font-size: 11.5px; font-weight: 500; margin-inline-start: 4px; } .order-grid .form-textarea { min-height: 66px; height: 66px; }
+.order-page .form-section { margin-bottom: 12px; } .uploads { display: grid; gap: 10px; } .uploads .upload-zone { margin: 0; }
 .form-cols { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 20px; align-items: start; }
 .form-section-head { padding: 16px 22px 0; font: 600 17px var(--head); } .form-section-body { padding: 16px 22px 22px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 18px; } .form-field.full { grid-column: 1/-1; }
@@ -269,6 +274,7 @@ button.status-row { grid-template-columns: 12px minmax(0,1fr) auto; gap: 10px; m
   .page-title { font-size: 24px; } .hero, .live { padding: 20px 18px 16px; } .hero .hero-num { font-size: 60px; } .bars { gap: 2px; } .topbar .logo { display: none; } .city.near { display: none; } .flow { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px 0; } .flow-line { display: none; } .stop { font-size: 12.5px; } .stop b { font-size: 22px; margin-top: 7px; } .login-box { padding: 22px 18px; } .login-top { order: -2; } #loginMap { position: static; order: -1; height: auto; margin: 10px 0 14px; } #loginScreen::before, .art-desc { display: none; } .art-headline { margin: 0 0 16px; } .panel { padding: 16px; } .stat-card { padding: 14px 16px; } .stat-value { font-size: 27px; }
   .table-head { display: none; } .table-row { grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; padding: 13px 16px; } .c-by { display: none; } .table-row .tbl-date { text-align: end; } .table-row .tbl-actions { grid-column: 1/-1; justify-content: flex-start; margin-inline-start: -9px; } .c-st { grid-column: 2; grid-row: 1; } .c-pack { grid-column: 1; } .tbl-act-btn { width: 44px; height: 44px; }
   .filter-pills { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4px; scrollbar-width: none; } .filter-pill { flex: none; } .orders-center-filter { width: 100%; } .orders-center-select { flex: 1; max-width: none; }
+  .form-grid.order-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .order-grid .form-field.full { grid-column: 1/-1; } .uploads { grid-template-columns: 1fr 1fr; } .uploads .upload-zone { padding: 8px 10px; min-height: 54px; font-size: 13.5px; } .for-center { width: 100%; } .for-center .form-select { flex: 1; min-width: 0; } .page-actions:has(.for-center) { width: 100%; }
   .form-grid, .info-grid { grid-template-columns: minmax(0,1fr); } .info-grid { grid-template-columns: 1fr 1fr; } .form-section-head, .form-section-body { padding-inline: 16px; }
   .tree-node { grid-template-columns: 18px 38px minmax(0,1fr) auto; } .tree-children-count { display: none; } .tree-node > :last-child { grid-column: 3/-1; } .tree-children { margin-inline-start: 10px; padding-inline-start: 4px; } .meter { width: 60px; }
   .modal-foot .btn { flex: 1; }
@@ -324,6 +330,7 @@ const IDLE_MINUTES = 30;               // خروج تلقائي إذا ما في
 const MONTHLY_TARGET = 200;            // هدف الوكيل الشهري
 const PAGE_SIZE = 50;                  // عدد الطلبات بكل صفحة
 const MAX_FILE_MB = 10;
+const MAX_IMAGE_SIDE = 1800;           // أطول ضلع للصورة بعد التصغير (بيكسل)
 const DEMO = !SUPABASE_URL;
 if (self !== top) { document.documentElement.innerHTML = ''; throw new Error('framed'); } // ممنوع ينفتح جوا موقع تاني
 { // الصفحة مسموح تحكي مع قاعدتنا بس: حتى لو تسلل كود غريب، ما بيقدر يبعت البيانات لبرا
@@ -405,8 +412,14 @@ const cloud = {
   async logExport(name, count) { must(await this.sb.rpc('log_export', { p_name: name, p_count: count })); },
   async secGet() {
     const [set, log] = await Promise.all([this.sb.from('security_settings').select('*').maybeSingle().then(must), this.sb.from('audit_log').select('*').order('id', { ascending: false }).range(0, 49).then(must)]);
-    return { mfaAll: set.mfa_all, log };
+    return { mfaAll: set.mfa_all, lastBackup: set.last_backup, log };
   },
+  // التحديث الحي: السيرفر بينبّه فوراً، ومنسحب الطلبات اللي تغيّرت بس (خفيف على الإنترنت)
+  watch(ping, gone) {
+    if (!this.sb.channel) return;
+    this.sb.channel('orders-live').on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => p.eventType === 'DELETE' ? gone(p.old.id) : ping()).subscribe();
+  },
+  async changedSince(at) { return must(await this.sb.from('orders').select('*').gt('updated_at', at).order('updated_at', { ascending: true }).range(0, 999)); },
   async heartbeat() { await this.sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', this.me.id); },
   async saveProfile(p) { must(await this.sb.from('profiles').update(p).eq('id', this.me.id)); Object.assign(this.me, p); },
   async all(table) { // Supabase بيرجّع 1000 سطر كحد أقصى، فمنسحب على دفعات
@@ -437,21 +450,26 @@ const cloud = {
     if (reason) must(await this.sb.rpc('edit_reason', { p_order: id, p_text: reason }));
     return res;
   },
-  async deleteOrder(id) {
-    const { attachments } = await this.details(id);
-    if (!must(await this.sb.from('orders').delete().eq('id', id).select('id')).length) throw new Error('ما انحذف - تأكد من حالة الطلب');
-    if (attachments.length) await this.sb.storage.from('attachments').remove(attachments.map(a => a.path));
+  async deleteOrder(id) { if (!must(await this.sb.from('orders').delete().eq('id', id).select('id')).length) throw new Error('ما انحذف - تأكد من حالة الطلب'); },
+  // الصور عند Cloudflare (cloudflare/worker.js). كل طلب معه جلسة المستخدم، والقاعدة بتقرر إذا مسموح
+  async files(path, opt = {}) {
+    const { data: d } = await this.sb.auth.getSession();
+    const res = await fetch('/files/' + path, { ...opt, headers: { ...opt.headers, Authorization: 'Bearer ' + (d.session ? d.session.access_token : '') } });
+    if (!res.ok) throw new Error(res.status === 404 ? 'الملف مو موجود' : res.status === 403 ? 'ما عندك صلاحية على هالملف' : 'مخزن الصور ما عم يرد، جرّب بعد شوي');
+    return res;
   },
-  async addFile(orderId, file) {
+  async addFile(orderId, file) { // بينسجل بالطلب أول، وبعدها بيرتفع. إذا فشل الرفع بينشال من الطلب
     const path = orderId + '/' + randomId() + '_' + file.name.replace(/[^a-zA-Z0-9.]/g, '_').slice(-60);
-    must(await this.sb.storage.from('attachments').upload(path, file));
-    must(await this.sb.from('attachments').insert({ order_id: orderId, path, file_name: file.name, file_type: file.type, file_size: file.size }));
+    const att = must(await this.sb.from('attachments').insert({ order_id: orderId, path, file_name: file.name, file_type: file.type, file_size: file.size }).select().single());
+    try { await this.files(path, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } }); }
+    catch (e) { await this.sb.from('attachments').delete().eq('id', att.id); throw e; }
   },
-  async deleteFile(att) {
-    must(await this.sb.storage.from('attachments').remove([att.path]));
-    must(await this.sb.from('attachments').delete().eq('id', att.id));
+  async deleteFile(att) { must(await this.sb.from('attachments').delete().eq('id', att.id)); }, // الصورة نفسها بتنمحى بعد 7 أيام
+  async fileUrl(att) {
+    const url = URL.createObjectURL(await (await this.files(att.path)).blob());
+    setTimeout(() => URL.revokeObjectURL(url), 600000);
+    return url;
   },
-  async fileUrl(att) { return must(await this.sb.storage.from('attachments').createSignedUrl(att.path, 300)).signedUrl; },
   async saveRow(table, row) {
     const { id, ...fields } = row;
     const res = must(await (id ? this.sb.from(table).update(fields).eq('id', id) : this.sb.from(table).insert(fields)).select().maybeSingle());
@@ -474,14 +492,14 @@ const demo = {
   me: null, d: null, files: {},
   load() {
     try { this.d = JSON.parse(localStorage.getItem('ahlan_demo')); } catch (e) {}
-    if (!this.d || this.d.v !== 5) this.seed();
+    if (!this.d || this.d.v !== 6) this.seed();
   },
   save() { localStorage.setItem('ahlan_demo', JSON.stringify(this.d)); },
   nid() { return ++this.d.seq; },
   seed() {
     const now = Date.now(), day = 864e5, iso = n => new Date(now - n * day).toISOString();
     this.d = {
-      v: 5, seq: 1000,
+      v: 6, seq: 1000,
       profiles: [
         { id: 'u1', username: 'admin', password: 'admin123', name: 'الأدمن الرئيسي', role: 'admin', center_id: null, last_seen: null },
         { id: 'u2', username: 'bayi', password: 'bayi1234', name: 'Merkez Bayi', role: 'dealer', center_id: 1, last_seen: null },
@@ -501,7 +519,7 @@ const demo = {
         id: 65 - i, name: names[i % 6] + ' ' + last[i % 4], phone: '50000000' + String(i).padStart(2, '0'), tc: '', birth: '01.01.1990', bbk: String(100000 + i),
         address: 'ÖRNEK MAH. NO ' + i, city: towns[pick[i % 16]][0], district: towns[pick[i % 16]][1], campaign: camp.name, speed: this.d.speeds[i % 2].name, modem: 'مع موديم',
         contract_months: camp.duration, status: st, status_note: st === 'sorunlu' ? 'رقم BBK غلط' : '', center_id: c.id, center_name: c.name, uploaded_by: c.name,
-        activated_at: ACTIVE_STATUSES.includes(st) ? iso(age) : null, created_at: iso(age)
+        activated_at: ACTIVE_STATUSES.includes(st) ? iso(age) : null, created_at: iso(age), status_at: iso(age), updated_at: iso(age)
       });
     }
     this.d.orders.sort((a, b) => b.id - a.id);
@@ -525,6 +543,8 @@ const demo = {
   },
   async logout() { this.me = null; authStorage.removeItem('ahlan_demo_user'); },
   async changePassword(o, n) { if (this.me.password !== o) throw new Error('كلمة السر الحالية غير صحيحة'); this.me.password = n; this.save(); },
+  watch(ping) { window.addEventListener('storage', e => { if (e.key !== 'ahlan_demo' || !this.me) return; const id = this.me.id; this.load(); this.me = this.d.profiles.find(p => p.id === id) || this.me; ping(); }); }, // نافذة تانية بنفس الجهاز
+  async changedSince(at) { return (await this.loadAll()).orders.filter(o => o.updated_at > at); },
   async heartbeat() { this.me.last_seen = new Date().toISOString(); this.save(); },
   async saveProfile(p) { Object.assign(this.me, p); this.save(); },
   async loadAll() {
@@ -538,7 +558,7 @@ const demo = {
   async createOrder(row) {
     const c = this.d.centers.find(x => x.id === row.center_id), now = new Date().toISOString();
     const o = { created_at: now, status: 'yeni', uploaded_by: this.me.name, ...row, id: this.nid(), center_name: c ? c.name : (row.center_name || '') };
-    o.activated_at = ACTIVE_STATUSES.includes(o.status) ? o.created_at : null;
+    o.activated_at = ACTIVE_STATUSES.includes(o.status) ? o.created_at : null; o.status_at = o.activated_at || o.created_at; o.updated_at = now;
     this.d.orders.unshift(o); this.log(o.id, 'إنشاء الطلب'); this.save(); return { ...o };
   },
   async importOrders(rows) { for (const r of rows) await this.createOrder(r); },
@@ -548,6 +568,7 @@ const demo = {
     const changed = Object.keys(row).some(k => !k.startsWith('status') && row[k] !== o[k]);
     Object.assign(o, row); if (!admin) o.status = 'yeni';
     if (!['sorunlu', 'iptal'].includes(o.status)) o.status_note = '';
+    o.updated_at = new Date().toISOString(); if (old !== o.status) o.status_at = o.updated_at;
     if (!ACTIVE_STATUSES.includes(o.status)) o.activated_at = null;
     else if (!ACTIVE_STATUSES.includes(old)) o.activated_at = new Date().toISOString();
     const c = this.d.centers.find(x => x.id === o.center_id); if (c) o.center_name = c.name;
@@ -863,7 +884,6 @@ const i18n = {
  "اختر السرعة...": "Hız seçin...",
  "صورة الهوية": "Kimlik fotoğrafı",
  "فاتورة العنوان": "Adres faturası",
- "صورة العداد": "Sayaç fotoğrafı",
  "اتفاقية موقعة": "İmzalı sözleşme",
  "المرفقات": "Ekler",
  "عند حفظ التعديلات بترجع حالة الطلب إلى \"جديد\" وبينبعت للأدمن للمراجعة": "Kaydedince başvuru \"Yeni\" durumuna döner ve incelemeye gönderilir",
@@ -974,6 +994,20 @@ const i18n = {
  "الرئيسية": "Ana sayfa",
  "القائمة": "Menü",
   "المزيد": "Diğer",
+  "آخر تغيير": "Son değişiklik",
+  "مبارح": "Dün",
+  "طلب تغيّروا": "talep değişti",
+  "الطلب لمركز": "Talebin bayisi",
+  "العنوان الكامل *": "Açık adres *",
+  "صورة الهوية الأمامية": "Kimlik ön yüz",
+  "صورة الهوية الخلفية": "Kimlik arka yüz",
+  "صورة الفاتورة": "Fatura fotoğrafı",
+  "مرفق إضافي": "Ek dosya",
+  "آخر نسخة احتياطية:": "Son yedek:",
+  "ما في لهلق": "henüz yok",
+  "الملف مو موجود": "Dosya bulunamadı",
+  "ما عندك صلاحية على هالملف": "Bu dosya için yetkiniz yok",
+  "مخزن الصور ما عم يرد، جرّب بعد شوي": "Dosya deposu yanıt vermiyor, biraz sonra deneyin",
   "حسابي": "Hesabım",
   "اسم، جوال، TC أو BBK": "Ad, telefon, TC veya BBK",
  "الوضع الفاتح": "Açık tema",
@@ -1059,6 +1093,12 @@ function updateLoginLangTexts() {
 const LAND = '|7-8,46-46|5-11,36-46|4-11,33-47|5-12,32-51|5-13,30-51,78-78,80-81,83-84|5-15,29-52,54-55,77-86|4-20,23-23,28-55,74-87|4-11,15-60,65-68,73-87|3-8,18-88|3-8,22-88|6-6,16-88|5-5,8-8,11-11,18-88|3-3,5-88|1-2,4-88|3-89,91-91|3-93|3-93|3-92|6-91|6-90|6-90|6-91|7-90|6-91|4-4,6-91|8-91|3-91|5-5,7-92|7-91|9-92|8-92|8-93|8-92|10-83,88-90,92-94|8-8,10-79,82-82,91-92|10-10,14-72|12-50,52-60,63-70|9-10,12-13,16-24,30-43,47-49,53-54,57-58,65-68|17-23,31-42,52-53|18-23,33-41,51-53|18-21,23-23,33-39,50-53|20-20,34-37,39-39,51-52|51-51';
 const CITIES = Object.fromEntries('ADANA:501,348 ADIYAMAN:654,298 AFYONKARAHISAR:255,231 AGRI:900,168 AKSARAY:435,257 AMASYA:527,106 ANKARA:374,154 ANTALYA:263,355 ARDAHAN:882,76 ARTVIN:836,71 AYDIN:116,292 BALIKESIR:118,172 BARTIN:347,41 BATMAN:801,290 BAYBURT:754,132 BILECIK:226,140 BINGOL:768,223 BITLIS:851,255 BOLU:310,101 BURDUR:242,300 BURSA:178,137 CANAKKALE:42,139 CANKIRI:413,109 CORUM:482,113 DENIZLI:180,297 DIYARBAKIR:755,288 DUZCE:287,93 EDIRNE:49,38 ELAZIG:702,237 ERZINCAN:716,166 ERZURUM:808,156 ESKISEHIR:254,164 GAZIANTEP:607,344 GIRESUN:659,89 GUMUSHANE:716,119 HAKKARI:935,310 HATAY:544,401 IGDIR:951,154 ISPARTA:255,298 ISTANBUL:174,82 IZMIR:79,254 KAHRAMANMARAS:585,310 KARABUK:362,70 KARAMAN:393,336 KARS:902,109 KASTAMONU:422,57 KAYSERI:509,233 KILIS:594,367 KIRIKKALE:408,159 KIRKLARELI:84,34 KIRSEHIR:441,206 KOCAELI:224,98 KONYA:355,290 KUTAHYA:226,188 MALATYA:655,259 MANISA:94,241 MARDIN:779,327 MERSIN:465,361 MUGLA:142,333 MUS:819,233 NEVSEHIR:470,241 NIGDE:468,284 ORDU:633,84 OSMANIYE:549,343 RIZE:769,82 SAKARYA:247,99 SAMSUN:553,64 SANLIURFA:680,337 SIIRT:843,286 SINOP:492,15 SIRNAK:869,314 SIVAS:589,166 TEKIRDAG:98,84 TOKAT:564,129 TRABZON:728,83 TUNCELI:719,208 USAK:196,237 VAN:917,249 YALOVA:189,106 YOZGAT:475,161 ZONGULDAK:319,53'.split(' ').map(c => { const [k, p] = c.split(':'); return [k, p.split(',').map(Number)]; }));
 const CITY_ALIAS = { URFA: 'SANLIURFA', ANTEP: 'GAZIANTEP', MARAS: 'KAHRAMANMARAS', AFYON: 'AFYONKARAHISAR', IZMIT: 'KOCAELI', ANTAKYA: 'HATAY', 'اسطنبول': 'ISTANBUL', 'اورفا': 'SANLIURFA', 'شانلي اورفا': 'SANLIURFA', 'عنتاب': 'GAZIANTEP', 'غازي عنتاب': 'GAZIANTEP', 'انقره': 'ANKARA', 'ازمير': 'IZMIR', 'مرسين': 'MERSIN', 'اضنه': 'ADANA', 'هاتاي': 'HATAY', 'كلس': 'KILIS', 'بورصه': 'BURSA', 'قونيا': 'KONYA', 'ماردين': 'MARDIN', 'ديار بكر': 'DIYARBAKIR' };
+// المحافظة من العنوان نفسه (للخريطة وملف Excel): آخر اسم محافظة بالعنوان، إذا ما كان اسم شارع أو حي
+function cityOfAddress(a) {
+  const w = String(a || '').split(/[^\p{L}\p{M}.]+/u).flatMap(x => x.split('.')).filter(Boolean);
+  for (let i = w.length - 1; i >= 0; i--) if (cityKey(w[i]) && !/^(cad|sok|sk|mah|mh|bul|blv|apt|sit|yol)/i.test(w[i + 1] || '')) return w[i];
+  return '';
+}
 function cityKey(v) { // بيعرف المدينة كيف ما انكتبت: Şanlıurfa / SANLIURFA / أورفا
   const k = String(v || '').trim().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f\u0653-\u0655]/g, '').toUpperCase().replace(/ة/g, 'ه');
   return Object.hasOwn(CITIES, k) ? k : Object.hasOwn(CITY_ALIAS, k) ? CITY_ALIAS[k] : null;
@@ -1191,6 +1231,7 @@ function esc(s) {
 // تاريخ محلي (مو UTC) YYYY-MM-DD
 function localDate(v) { const d = v ? new Date(v) : new Date(); return isNaN(d) ? '' : d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 const showDate = ymd => String(ymd || '').split('-').reverse().join('.'); // للعرض: يوم.شهر.سنة
+const whenText = at => { const d = new Date(at), day = localDate(at), y = new Date(); y.setDate(y.getDate() - 1); return (day === localDate() ? 'اليوم' : day === localDate(y) ? 'مبارح' : showDate(day)) + '<br><bdi class="muted">' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</bdi>'; };
 const ltr = s => '\u2068' + s + '\u2069'; // بيمنع "1000 Mbps" تنعرض مقلوبة جوا القوائم
 function localDateTime(v) { const d = new Date(v); return showDate(localDate(v)) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 function monthName(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(state.lang === 'tr' ? 'tr-TR' : 'ar-u-nu-latn', { month: 'long', year: 'numeric' }); }
@@ -1262,14 +1303,17 @@ function confirmDelete(title, name, warn, action) {
 // ============= البيانات =============
 function mapOrder(o) {
   return {
-    id: o.id, name: o.name, phone: o.phone, tc: o.tc, birth: o.birth, bbk: o.bbk, address: o.address, city: o.city, district: o.district,
+    id: o.id, name: o.name, phone: o.phone, tc: o.tc, birth: o.birth, bbk: o.bbk, address: o.address, city: o.city || cityOfAddress(o.address), district: o.district,
     campaign: o.campaign, speed: o.speed, modem: o.modem, months: o.contract_months || 12, status: o.status, note: o.status_note || '',
-    centerId: o.center_id, centerName: o.center_name, uploadedBy: o.uploaded_by || '', date: localDate(o.created_at), activated: o.activated_at ? localDate(o.activated_at) : ''
+    centerId: o.center_id, centerName: o.center_name, uploadedBy: o.uploaded_by || '', date: localDate(o.created_at), activated: o.activated_at ? localDate(o.activated_at) : '',
+    statusAt: Date.parse(o.status_at || o.created_at) || 0, updated: o.updated_at || o.created_at
   };
 }
+// آخر شي تغيّرت حالته بيطلع أول القائمة، بكل الصفحات
+const sortOrders = () => data.orders.sort((a, b) => b.statusAt - a.statusAt || b.id - a.id);
 async function reloadData() {
   const d = await db.loadAll();
-  data.orders = d.orders.map(mapOrder);
+  data.orders = d.orders.map(mapOrder); sortOrders();
   data.orderStatuses = d.statuses;
   data.users = d.users; data.campaigns = d.campaigns; data.speeds = d.speeds;
   // المستوى بينحسب من الشجرة نفسها
@@ -1322,6 +1366,7 @@ const navConfig = {
 const ADMIN_ONLY = ['expired', 'campaigns', 'import', 'statuses'];
 function navigate(page) {
   if (!isAdmin() && ADMIN_ONLY.includes(page)) page = 'dashboard';
+  if (state.fresh) state.fresh.clear();
   Object.assign(state, { page, activeFilter: 'all', centerFilter: 'all', subCenterFilter: 'all', ordersPage: 1 });
   if (page === 'newOrder') uploadedFiles = {};
   closeSidebar(); closeSearch(); render();
@@ -1421,15 +1466,26 @@ function ordersInCenter() {
   const ids = centerTree(Number(id));
   return data.orders.filter(o => ids.includes(o.centerId));
 }
+// "جديد": حالة تغيّرت من حدا غيرك من بعد آخر مرة فتحت هالخانة
+const seenKey = () => 'ahlan_seen_' + state.me.id;
+function loadSeen() { try { state.seen = JSON.parse(localStorage.getItem(seenKey())); } catch (e) {} if (!state.seen) { state.seen = { base: Date.now() }; localStorage.setItem(seenKey(), JSON.stringify(state.seen)); } state.fresh = new Set(); state.mine = {}; }
+const isNew = o => o.statusAt > (state.seen[o.status] || state.seen.base) && state.mine[o.id] !== o.status;
+function markSeen(key) { // العلامة بتضل على الأسطر لحد ما تطلع من الخانة
+  data.orders.forEach(o => { if (isNew(o) && o.status === key) state.fresh.add(o.id + o.status); });
+  state.seen[key] = data.orders.reduce((m, o) => o.status === key ? Math.max(m, o.statusAt) : m, state.seen[key] || state.seen.base);
+  localStorage.setItem(seenKey(), JSON.stringify(state.seen));
+}
 const filteredOrders = () => ordersInCenter().filter(o => state.activeFilter === 'all' || o.status === state.activeFilter);
 pages.orders = () => {
   const base = ordersInCenter(), list = filteredOrders(), pagesN = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const pg = state.ordersPage = Math.min(state.ordersPage, pagesN);
-  const pill = (key, label, n) => '<button class="filter-pill ' + (state.activeFilter === key ? 'active' : '') + '" onclick="setFilter(\'' + esc(key) + '\')">' + label + ' <span class="count">' + n + '</span></button>';
+  const fresh = key => key === 'all' || key === state.activeFilter ? 0 : base.filter(o => o.status === key && isNew(o)).length;
+  const pill = (key, label, n) => '<button class="filter-pill ' + (state.activeFilter === key ? 'active' : '') + '" onclick="setFilter(\'' + esc(key) + '\')">' + label + ' <span class="count">' + n + '</span>' + (fresh(key) ? '<span class="new-n">+' + fresh(key) + '</span>' : '') + '</button>';
   const pills = pill('all', 'الكل', base.length) + data.orderStatuses.map(s => {
     const n = base.filter(o => o.status === s.key).length;
     return n || state.activeFilter === s.key ? pill(s.key, '<span class="sw" style="--c:' + safeColor(s.color) + '"></span>' + statusLabel(s), n) : '';
   }).join('');
+  if (state.activeFilter !== 'all') markSeen(state.activeFilter);
   let cf = '';
   const roots = data.centers.filter(c => c.level === 1);
   if (isAdmin() && roots.length) {
@@ -1439,19 +1495,19 @@ pages.orders = () => {
   }
   return head(isAdmin() ? 'الطلبات' : 'طلباتي', list.length + ' طلب', '<button class="btn" onclick="quickExport()">' + IC.down + 'تصدير</button>')
     + '<div class="table-wrap"><div class="table-toolbar"><div class="filter-pills">' + pills + '</div>' + cf + '</div>'
-    + '<div class="table-head"><div>العميل</div><div>الحملة</div><div class="c-addr">العنوان</div><div>الحالة</div><div>المركز</div><div>التاريخ</div><div></div></div>'
+    + '<div class="table-head"><div>العميل</div><div>الحملة</div><div class="c-addr">العنوان</div><div>الحالة</div><div>المركز</div><div>آخر تغيير</div><div></div></div>'
     + (list.slice((pg - 1) * PAGE_SIZE, pg * PAGE_SIZE).map(orderRow).join('') || empty('ما في طلبات'))
     + (pagesN > 1 ? '<div class="pagination"><div>صفحة ' + pg + ' من ' + pagesN + '</div><div class="pag-controls"><button class="pag-btn" aria-label="السابق" onclick="goPage(-1)"' + (pg === 1 ? ' disabled' : '') + '>' + ic('chevron-left', 'flip') + '</button><button class="pag-btn" aria-label="التالي" onclick="goPage(1)"' + (pg === pagesN ? ' disabled' : '') + '>' + ic('chevron-right', 'flip') + '</button></div></div>' : '') + '</div>';
 };
-function setFilter(f) { state.activeFilter = f; state.ordersPage = 1; renderPage(); }
+function setFilter(f) { state.activeFilter = f; state.fresh.clear(); state.ordersPage = 1; renderPage(); }
 function setCenterFilter(id) { state.centerFilter = id; state.subCenterFilter = 'all'; state.ordersPage = 1; renderPage(); }
 function setSubCenterFilter(id) { state.subCenterFilter = id; state.ordersPage = 1; renderPage(); }
 function goPage(d) { state.ordersPage += d; renderPage(); window.scrollTo({ top: 0 }); }
 function orderRow(o) {
   const act = (icon, title, fn, cls) => '<button class="tbl-act-btn ' + (cls || '') + '" title="' + title + '" aria-label="' + title + '" onclick="event.stopPropagation();' + fn + '(' + o.id + ')">' + ic(icon) + '</button>';
-  return '<div class="table-row" onclick="viewOrder(' + o.id + ')"><div><div class="tbl-name">' + esc(o.name) + '</div><div class="tbl-sub tbl-phone"><bdi>' + esc(o.phone) + '</bdi></div></div>'
+  return '<div class="table-row' + (isNew(o) || state.fresh.has(o.id + o.status) ? ' fresh' : '') + '" onclick="viewOrder(' + o.id + ')"><div><div class="tbl-name">' + esc(o.name) + '</div><div class="tbl-sub tbl-phone"><bdi>' + esc(o.phone) + '</bdi></div></div>'
     + '<div class="c-pack"><div class="tbl-sub" style="color:var(--text)"><bdi>' + esc(o.speed || '—') + '</bdi></div><div class="tbl-sub"><bdi>' + esc(o.campaign) + '</bdi></div></div><div class="c-addr"><div class="tbl-sub auto" dir="auto" style="color:var(--text)">' + esc([o.address, place(o)].filter(Boolean).join(', ')) + '</div>' + (o.bbk ? '<div class="tbl-sub">BBK ' + esc(o.bbk) + '</div>' : '') + '</div><div class="c-st">' + statusBadge(o.status) + '</div>'
-    + '<div class="c-by"><div class="tbl-sub" style="color:var(--text)">' + esc((findCenter(o.centerId) || {}).name || o.centerName || '—') + '</div>' + (o.uploadedBy && o.uploadedBy !== o.centerName ? '<div class="tbl-sub">' + esc(o.uploadedBy) + '</div>' : '') + '</div><div class="tbl-date">' + showDate(o.date) + '</div>'
+    + '<div class="c-by"><div class="tbl-sub" style="color:var(--text)">' + esc((findCenter(o.centerId) || {}).name || o.centerName || '—') + '</div>' + (o.uploadedBy && o.uploadedBy !== o.centerName ? '<div class="tbl-sub">' + esc(o.uploadedBy) + '</div>' : '') + '</div><div class="tbl-date">' + whenText(o.statusAt) + '</div>'
     + '<div class="tbl-actions">' + act('eye', 'عرض', 'viewOrder') + (canEditOrder(o) ? act('pencil', 'تعديل', 'editOrder') : '') + (isAdmin() && DELETABLE.includes(o.status) ? act('trash-2', 'حذف', 'confirmDeleteOrder', 'del') : '') + '</div></div>';
 }
 
@@ -1482,7 +1538,7 @@ function viewOrder(id) {
       + (canEditOrder(o) ? '<button class="btn btn-primary" onclick="editOrder(' + id + ')">' + IC.edit + 'تعديل الطلب</button>' : ''), 'lg');
   });
 }
-function replaceOrder(row) { const i = data.orders.findIndex(o => o.id === row.id); if (i > -1) data.orders[i] = mapOrder(row); }
+function replaceOrder(row) { const i = data.orders.findIndex(o => o.id === row.id); if (i > -1) data.orders[i] = mapOrder(row); else data.orders.push(mapOrder(row)); sortOrders(); }
 // "مشكلة" و"ملغاة" بيطلبوا سبب، لأنه بيوصل للمركز على الواتساب
 function askStatus(id, key) {
   if (!['sorunlu', 'iptal'].includes(key) || findOrder(id).status === key) return changeOrderStatus(id, key);
@@ -1493,6 +1549,7 @@ function askStatus(id, key) {
 async function changeOrderStatus(id, key, note) {
   if (findOrder(id).status === key) return;
   await run(async () => {
+    state.mine[id] = key;
     replaceOrder(await db.updateOrder(id, { status: key, status_note: note || '' }));
     showToast('تم تغيير الحالة إلى: ' + statusOf(key).label, 'success');
     render();
@@ -1509,6 +1566,17 @@ function fileProblem(f) {
   if (!/^(image\/(jpeg|png|webp|heic|heif|gif|bmp)|application\/pdf)$/.test(f.type)) return 'الملف لازم يكون صورة أو PDF';
   if (f.size > MAX_FILE_MB * 1048576) return 'حجم الملف أكبر من ' + MAX_FILE_MB + ' MB';
   return '';
+}
+// تصغير الصورة قبل الرفع: من كم ميغا لكم مية كيلو، والكتابة بتضل واضحة. وبيشيل معلومات المكان المخفية بالصورة
+async function shrinkImage(f) {
+  if (!/^image\//.test(f.type) || !window.createImageBitmap) return f;
+  let bmp; try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (e) { return f; } // نوع ما بيفتحه هالمتصفح: بيرتفع متل ما هو
+  const k = Math.min(1, MAX_IMAGE_SIDE / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+  let out = null; for (const q of [.82, .7, .58]) { out = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); if (!out || out.size < 450 * 1024) break; }
+  c.width = c.height = 0;
+  return out && (out.size < f.size || k < 1) ? new File([out], f.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' }) : f;
 }
 function previewAttachment(i) {
   run(async () => {
@@ -1533,7 +1601,7 @@ function addAttachments(inp) {
   const files = [...inp.files]; inp.value = '';
   run(async () => {
     for (const f of files) { const p = fileProblem(f); if (p) throw new Error(p + ': ' + f.name); }
-    try { for (const f of files) await db.addFile(current.id, f); } finally { Object.assign(current, await db.details(current.id)); refreshEditFiles(); }
+    try { for (const f of files) await db.addFile(current.id, await shrinkImage(f)); } finally { Object.assign(current, await db.details(current.id)); refreshEditFiles(); }
     showToast('تم رفع الملفات', 'success');
   });
 }
@@ -1542,27 +1610,32 @@ function addAttachments(inp) {
 const digits = "this.value=this.value.replace(/[^0-9]/g,'')";
 function orderFields(o) {
   const pick = (list, cur, label) => (cur && !list.some(x => x.name === cur) ? option(cur, esc(cur), true) : '') + list.map(x => option(x.name, label(x), x.name === cur)).join('');
-  return '<div class="form-section"><div class="form-section-head">معلومات العميل</div><div class="form-section-body"><div class="form-grid">'
-    + (o.id ? field('الاسم الكامل *', input('f_name', o.name), 1) : field('الاسم *', input('f_name', '')) + field('الكنية *', input('f_surname', '')))
+  return '<div class="form-section"><div class="form-section-head">معلومات العميل</div><div class="form-section-body"><div class="form-grid order-grid">'
+    + (o.id ? field('الاسم الكامل *', input('f_name', o.name)).replace('form-field', 'form-field two') : field('الاسم *', input('f_name', '')) + field('الكنية *', input('f_surname', '')))
     + field('رقم التلفون *', input('f_phone', o.phone, 'type="tel" inputmode="tel" maxlength="20" placeholder="5XXXXXXXXX" dir="ltr" oninput="' + digits + '.replace(/^0*(90)?0*/,\'\').slice(0,10)"'))
-    + field('رقم الهوية', input('f_tc', o.tc, 'type="tel" inputmode="numeric" maxlength="11" dir="ltr" oninput="' + digits + ';checkTcType(this.value)"') + '<div id="tcTypeHint" style="font-size:12px;margin-top:4px"></div>')
+    + field('رقم الهوية <span id="tcTypeHint"></span>', input('f_tc', o.tc, 'type="tel" inputmode="numeric" maxlength="11" dir="ltr" oninput="' + digits + ';checkTcType(this.value)"'))
     + field('تاريخ الميلاد', input('f_birth', o.birth, 'placeholder="DD.MM.YYYY" dir="ltr"')) + field('BBK', input('f_bbk', o.bbk, 'dir="ltr"'))
-    + field('المحافظة', input('f_city', o.city)) + field('الحي', input('f_district', o.district))
-    + field('العنوان *', '<textarea class="form-textarea" id="f_address">' + esc(o.address) + '</textarea>', 1)
     + field('الحملة', '<select class="form-select" id="f_campaign">' + option('', 'اختر الحملة...') + pick(data.campaigns, o.campaign, c => ltr(esc(c.name)) + ' · ' + c.duration + ' شهر') + '</select>')
     + field('السرعة', '<select class="form-select" id="f_speed">' + option('', 'اختر السرعة...') + pick(data.speeds, o.speed, s => ltr(esc(s.name)) + (Number(s.price) ? ' · ' + ltr(Number(s.price) + ' TL') : '')) + '</select>')
     + field('الموديم', '<select class="form-select" id="f_modem">' + ['مع موديم', 'بدون موديم'].map(m => '<option value="' + esc(m) + '"' + (m === o.modem ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>')
-    + (data.centers.length > 1 || isAdmin() ? field('للمركز', '<select class="form-select" id="f_center"' + (o.id && !isAdmin() ? ' disabled' : '') + '>' + (isAdmin() ? option('', 'المركز الرئيسي') : '') + centerOptions(o.id ? o.centerId : state.me.center_id) + '</select>') : '')
+    + field('العنوان الكامل *', '<textarea class="form-textarea" id="f_address" rows="2">' + esc(o.address) + '</textarea>', 1)
     + '</div></div></div>';
+}
+// لمين الطلب: ظاهر فوق جنب العنوان دايماً، حتى لو في مركز واحد بس
+function orderCenter(o) {
+  const mine = data.centers.find(c => c.id === (o.id ? o.centerId : state.me.center_id));
+  return '<div class="for-center">' + ic('building-2') + '<label for="f_center">الطلب لمركز</label>' + (data.centers.length > 1 || isAdmin()
+    ? '<select class="form-select" id="f_center"' + (o.id && !isAdmin() ? ' disabled' : '') + '>' + (isAdmin() ? option('', 'المركز الرئيسي') : '') + centerOptions(o.id ? o.centerId : state.me.center_id) + '</select>'
+    : '<b>' + esc(mine ? mine.name : '—') + '</b>') + '</div>';
 }
 function centerOptions(sel, skip) {
   const out = [], walk = c => { if (skip && skip.includes(c.id)) return; out.push(option(c.id, '&nbsp;&nbsp;'.repeat(c.level - 1) + esc(c.name), c.id === sel)); childrenOf(c.id).forEach(walk); };
   data.centers.filter(c => c.level === 1).forEach(walk);
   return out.join('');
 }
-const UPLOADS = [['image/*', 'صورة الهوية', 'id-card'], ['image/*,.pdf', 'فاتورة العنوان', 'file-text'], ['image/*', 'صورة العداد', 'gauge'], ['image/*,.pdf', 'اتفاقية موقعة', 'pencil']];
-pages.newOrder = () => head('طلب جديد', 'الحقول اللي عليها * إلزامية') + '<div class="form-cols"><div>' + orderFields({}) + '</div>'
-  + '<div class="form-section"><div class="form-section-head">المرفقات</div><div class="form-section-body">'
+const UPLOADS = [['image/*,.pdf', 'صورة الهوية الأمامية', 'id-card'], ['image/*,.pdf', 'صورة الهوية الخلفية', 'id-card'], ['image/*,.pdf', 'صورة الفاتورة', 'file-text'], ['image/*,.pdf', 'مرفق إضافي', 'plus']];
+pages.newOrder = () => head('طلب جديد', 'الحقول اللي عليها * إلزامية', orderCenter({})) + '<div class="form-cols order-page"><div>' + orderFields({}) + '</div>'
+  + '<div class="form-section"><div class="form-section-head">المرفقات</div><div class="form-section-body uploads">'
   + UPLOADS.map(([accept, label], i) => '<input type="file" id="file-' + (i + 1) + '" accept="' + accept + '" style="display:none" onchange="handleFileUpload(' + (i + 1) + ', this)"><button class="upload-zone" id="upload-' + (i + 1) + '" onclick="$(\'file-' + (i + 1) + '\').click()">' + uploadBody(i + 1, '<div class="upload-text">' + label + '</div>') + '</button>').join('')
   + '</div></div></div><div class="form-footer"><button class="btn" onclick="navigate(\'orders\')">إلغاء</button><button class="btn btn-success" id="submitBtn" onclick="submitOrder()">' + IC.check + 'إرسال الطلب</button></div>';
 const uploadBody = (slot, text) => ic(uploadedFiles[slot] ? 'circle-check-big' : UPLOADS[slot - 1][2]) + '<div>' + text + '</div>';
@@ -1577,7 +1650,7 @@ function editOrder(id) {
 }
 pages.editOrder = () => {
   const o = findOrder(state.editId);
-  return head('تعديل الطلب #' + o.id, esc(o.name))
+  return head('تعديل الطلب #' + o.id, esc(o.name), orderCenter(o))
     + (isAdmin() ? '' : '<div class="notice">' + ic('triangle-alert') + '<div>عند حفظ التعديلات بترجع حالة الطلب إلى "جديد" وبينبعت للأدمن للمراجعة</div></div>') + '<div class="form-cols"><div>' + orderFields(o)
     + '<div class="form-section"><div class="form-section-body">' + field('سبب التعديل', '<textarea class="form-textarea" id="f_reason"></textarea>', 1) + '</div></div></div>'
     + '<div class="form-section"><div class="form-section-head">الملفات المرفقة</div><div class="form-section-body"><div class="attachments-list" id="editFiles">' + filesHtml(true) + '</div><input type="file" id="addFiles" multiple accept="image/*,.pdf" style="display:none" onchange="addAttachments(this)"><button class="btn" style="margin-top:12px;width:100%" onclick="$(\'addFiles\').click()">' + IC.plus + 'إضافة ملفات</button></div></div></div>'
@@ -1602,7 +1675,7 @@ function readOrderForm(old) {
   const camp = data.campaigns.find(c => c.name === val('f_campaign'));
   const row = {
     name: (val('f_name') + ' ' + val('f_surname')).trim().toLocaleUpperCase('tr'), phone: val('f_phone'), tc: val('f_tc'), birth: val('f_birth'), bbk: val('f_bbk'),
-    address: val('f_address'), city: val('f_city'), district: val('f_district'), campaign: val('f_campaign'), speed: val('f_speed'), modem: val('f_modem'),
+    address: val('f_address'), city: old && old.address === val('f_address') ? old.city : cityOfAddress(val('f_address')), district: old && old.address === val('f_address') ? old.district : '', campaign: val('f_campaign'), speed: val('f_speed'), modem: val('f_modem'),
     contract_months: old && old.campaign === val('f_campaign') ? old.months : camp ? camp.duration : 12
   };
   if (!old || isAdmin()) row.center_id = $('f_center') ? Number(val('f_center')) || null : state.me.center_id;
@@ -1619,9 +1692,9 @@ function submitOrder() {
   run(async () => {
     $('submitBtn').disabled = true;
     try {
-      const o = await db.createOrder(row), failed = [];
-      for (const f of Object.values(uploadedFiles)) { try { await db.addFile(o.id, f); } catch (e) { console.error(e); failed.push(f.name); } }
-      data.orders.unshift(mapOrder(o));
+      const o = await db.createOrder(row), failed = []; state.mine[o.id] = o.status;
+      for (const f of Object.values(uploadedFiles)) { try { await db.addFile(o.id, await shrinkImage(f)); } catch (e) { console.error(e); failed.push(f.name); } }
+      replaceOrder(o);
       navigate('orders');
       if (failed.length) showToast('الطلب انحفظ بس في ملفات ما انرفعت، ارفعها من تعديل الطلب:\n' + failed.join('\n'), 'error');
       else showToast('تم إرسال الطلب بنجاح', 'success');
@@ -1631,7 +1704,7 @@ function submitOrder() {
 function saveEditedOrder() {
   const o = findOrder(state.editId), row = readOrderForm(o);
   if (!row) return;
-  run(async () => { replaceOrder(await db.updateOrder(o.id, row, val('f_reason'))); navigate('orders'); showToast('تم حفظ التعديلات', 'success'); });
+  run(async () => { const r = await db.updateOrder(o.id, row, val('f_reason')); state.mine[r.id] = r.status; replaceOrder(r); navigate('orders'); showToast('تم حفظ التعديلات', 'success'); });
 }
 function checkTcType(tc) {
   const h = $('tcTypeHint'); if (!h) return;
@@ -1989,7 +2062,8 @@ async function secLoad() {
   if (!isAdmin()) return;
   try {
     const r = await db.secGet(), box = $('secBox'); if (!box) return;
-    box.innerHTML = autoTranslate('<button class="switch-row" role="switch" aria-checked="' + r.mfaAll + '" onclick="toggleMfaAll(' + !r.mfaAll + ')"><span>رمز التحقق إلزامي لكل المراكز<small>للأدمن إلزامي دايماً</small></span><span class="switch"></span></button>'
+    const late = !r.lastBackup || Date.now() - new Date(r.lastBackup) > 2 * 864e5; // أكتر من يومين بلا نسخة = تنبيه
+    box.innerHTML = autoTranslate((DEMO ? '' : '<div class="notice' + (late ? ' bad' : '') + '">' + ic(late ? 'triangle-alert' : 'shield-check') + '<div>آخر نسخة احتياطية: ' + (r.lastBackup ? '<bdi>' + localDateTime(r.lastBackup) + '</bdi>' : 'ما في لهلق') + '</div></div>') + '<button class="switch-row" role="switch" aria-checked="' + r.mfaAll + '" onclick="toggleMfaAll(' + !r.mfaAll + ')"><span>رمز التحقق إلزامي لكل المراكز<small>للأدمن إلزامي دايماً</small></span><span class="switch"></span></button>'
       + '<button class="btn" style="margin:16px 0" onclick="signOutOthers()">خروج من كل الأجهزة التانية</button><div class="form-section-head">سجل الأمان</div><div class="recent-list">'
       + (r.log.map(x => '<div class="recent-item still"><div class="recent-info"><div class="recent-name">' + esc(t(x.action)) + '</div><div class="recent-meta">' + esc([x.user_name, x.action === 'دخول' ? '' : x.detail].filter(Boolean).join(' · ')) + '</div></div><span class="muted"><bdi>' + esc(localDateTime(x.created_at)) + '</bdi><br><bdi>' + esc(x.ip) + '</bdi></span></div>').join('') || empty('ما في أحداث بعد')) + '</div>');
   } catch (e) { console.warn('security', e.message); }
@@ -2060,25 +2134,54 @@ async function submitMfa() {
 let syncTimer = null, lastMove = Date.now();
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(k => document.addEventListener(k, () => { lastMove = Date.now(); }, { passive: true }));
 async function enterApp(me) {
-  state.me = me; state.mode = me.role;
+  state.me = me; state.mode = me.role; loadSeen();
   await reloadData(); // إذا فشل التحميل منضل بشاشة الدخول مع رسالة، مو سيستم فاضي
   $('loginScreen').style.display = 'none'; $('appContainer').style.display = 'block'; $('loginPassword').value = '';
   navigate('dashboard');
   db.heartbeat().catch(() => {});
-  clearInterval(syncTimer); syncTimer = setInterval(autoSync, 60000);
+  clearInterval(syncTimer); syncTimer = setInterval(autoSync, 20000); lastFull = lastBeat = Date.now(); db.watch(() => pullOrders().catch(e => console.warn('live', e.message)), dropOrder);
 }
-// تحديث تلقائي كل دقيقة، وما بيشتغل وقت الكتابة أو فتح نافذة
+// تحديث لحاله بلا ما تحدّث الصفحة: السيرفر بينبّه فوراً، وإذا انقطع التنبيه منسأل كل 20 ثانية
+let lastFull = 0, lastBeat = 0, pulling = false, again = false, waiting = false;
+const LIST_PAGES = ['dashboard', 'orders', 'expired', 'centers', 'inventory', 'goal'];
+const quiet = () => state.me && !busy && !$('modalOverlay').classList.contains('open') && !$('globalSearch').value && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+function showChanges() { // ما منقطع على حدا عم يكتب أو فاتح نافذة: بيظهر أول ما يخلص
+  if (!waiting || !quiet()) return;
+  waiting = false; if (LIST_PAGES.includes(state.page)) render(); else { renderSidebar(); renderTopbar(); }
+}
+setInterval(showChanges, 1000);
+async function pullOrders() {
+  if (!state.me) return;
+  if (pulling) { again = true; return; }
+  pulling = true;
+  try {
+    do {
+      again = false;
+      const last = data.orders.reduce((m, o) => Math.max(m, Date.parse(o.updated)), 0), rows = await db.changedSince(new Date(last - 10000).toISOString()), news = [];
+      if (!state.me) return;
+      if (rows.length >= 1000) { await reloadData(); waiting = true; break; } // تغييرات كتيرة مرة وحدة (استيراد)
+      for (const r of rows) {
+        const old = findOrder(r.id); if (old && old.updated === r.updated_at) continue;
+        replaceOrder(r); waiting = true;
+        const o = findOrder(r.id); if ((!old || old.status !== o.status) && isNew(o)) news.push([o, !old]);
+      }
+      if (news.length > 3) showToast(news.length + ' طلب تغيّروا', 'info'); else news.forEach(([o, add]) => showToast(o.name + ' · #' + o.id, 'info', add ? 'طلب جديد' : statusOf(o.status).label));
+    } while (again);
+  } finally { pulling = false; }
+  showChanges();
+}
+function dropOrder(id) { if (!findOrder(id)) return; data.orders = data.orders.filter(o => o.id !== id); waiting = true; showChanges(); }
 async function autoSync() {
   if (!state.me) return;
   if (!DEMO && (isAdmin() || localStorage.getItem('ahlan_remember') === '0') && Date.now() - lastMove > IDLE_MINUTES * 60000) return logout();
   if (document.hidden) return;
   try {
-    if (await db.enter() !== 'ok') return logout(); // انلغت الجلسة من السيرفر
-    await db.heartbeat();
-    const quiet = () => state.me && !busy && !$('modalOverlay').classList.contains('open') && !$('globalSearch').value && ['dashboard', 'orders', 'expired', 'centers', 'inventory', 'goal'].includes(state.page) && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
-    if (quiet()) { await reloadData(); if (quiet()) render(); }
+    if (Date.now() - lastBeat > 55000) { if (await db.enter() !== 'ok') return logout(); lastBeat = Date.now(); await db.heartbeat(); } // انلغت الجلسة من السيرفر
+    if (Date.now() - lastFull > 15 * 60000 && quiet()) { await reloadData(); lastFull = Date.now(); waiting = true; } // المراكز والحملات والمحذوف
+    await pullOrders();
   } catch (e) { console.warn('sync', e.message); }
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) autoSync(); });
 async function logout() {
   clearInterval(syncTimer);
   try { await db.logout(); } catch (e) { console.warn(e.message); }
