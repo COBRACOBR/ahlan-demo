@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>AHLAN TELEKOM</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<!-- المكتبات مقفولة على نسخة وبصمة: إذا تغيّر فيها حرف، المتصفح بيرفضها -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/ https://cdn.sheetjs.com/xlsx-0.20.3/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@fontsource-variable/ https://cdn.jsdelivr.net/npm/@fontsource/; font-src https://cdn.jsdelivr.net/npm/; img-src 'self' data: blob: https:; connect-src 'self' https: wss: data: blob:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/readex-pro@5.2.6/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5.2.6/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5.2.6/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5.2.6/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/readex-pro@5.2.6/index.css" integrity="sha384-44pteajpjVeqJLyjr7rkYLgNWLj+BQtoZLE7wKL2E17VCAZJSyWgANFmR3uyyl/F" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5.2.6/400.css" integrity="sha384-CWy+b7kebmIC8P5zoLVWQbbylPR96JfsooBOm3iOFxkl+S/AMhH+T3vqlKJbm1b6" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5.2.6/500.css" integrity="sha384-PqUrIXYqb4RqM2xWj50aCmeJWdLfqdSY1fnSnZ+u0yNbZkw7S7ZWkMMc0wGM5Qr6" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5.2.6/600.css" integrity="sha384-AUxbS9F2jSPGW1Z0TYyvXKecid71ByVFj2+nc9fT/mZ1wlAirO8HtwO8VKM36MKS" crossorigin="anonymous">
 <style>
 /* ============= الألوان: كل ألوان السيستم من هون ============= */
 .light-theme { color-scheme: light; --bg: #f5f5f2; --card: #ffffff; --card-2: #fafaf8; --hover: #f3f4f1; --border: #e5e5df; --border-2: #cfd0c9; --text: #0d1729; --text-2: #4d5768; --text-3: #717a8a;
@@ -77,6 +80,17 @@ code { background: var(--hover); padding: 2px 6px; border-radius: 5px; font-size
 .btn-login:hover { filter: brightness(1.12); } .btn-login.loading { opacity: .65; pointer-events: none; }
 .error-msg { display: none; gap: 10px; background: var(--rose-pale); color: var(--rose); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 14px; }
 .error-msg.show { display: flex; }
+#mfaStep { display: none; } .login-box.mfa > * { display: none; } .login-box.mfa > #mfaStep { display: block; } .login-box.mfa > .error-msg.show { display: flex; }
+.mfa-qr { display: block; width: 190px; height: 190px; margin: 14px auto; background: #fff; border-radius: 12px; padding: 10px; border: 1px solid var(--border); }
+.mfa-steps { margin: 0 0 6px; padding-inline-start: 20px; color: var(--text-2); font-size: 14px; line-height: 1.9; }
+.mfa-secret { direction: ltr; text-align: center; font: 600 13px monospace; letter-spacing: 1px; overflow-wrap: anywhere; color: var(--text-2); margin-bottom: 16px; user-select: all; }
+#mfaCode { text-align: center; direction: ltr; font: 600 26px var(--head); letter-spacing: 10px; padding-inline: 10px; margin-bottom: 16px; }
+.mfa-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--text-3); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 14px 0; text-align: start; border-bottom: 1px solid var(--border); }
+.switch-row small { display: block; color: var(--text-3); font-size: 13px; margin-top: 2px; }
+.switch { flex: none; width: 46px; height: 26px; border-radius: 13px; background: var(--border-2); position: relative; transition: background .15s; }
+.switch::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: inset-inline-start .15s; }
+[aria-checked="true"] .switch { background: var(--emerald); } [aria-checked="true"] .switch::after { inset-inline-start: 23px; }
 #demoHint { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--hover); color: var(--text-2); font-size: 13.5px; }
 #demoHint b { color: var(--text); font-weight: 600; }
 .login-foot { color: var(--text-3); font-size: 13px; text-align: center; }
@@ -279,6 +293,7 @@ button.status-row { grid-template-columns: 12px minmax(0,1fr) auto; gap: 10px; m
       <div class="form-row"><button type="button" class="remember" onclick="toggleRemember()"><span class="remember-box checked" id="rememberBox"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span id="loginRemember">تذكرني</span></button>
         <button type="button" class="forgot-link" id="loginForgot" onclick="showToast('للحصول على شيفرة جديدة، تواصل مع إدارة AHLAN TELEKOM', 'info')">نسيت الشيفرة؟</button></div>
       <button class="btn-login" id="loginBtn" onclick="doLogin()"><span id="loginBtnText">دخول</span></button>
+      <div id="mfaStep"></div>
       <div id="demoHint" style="display:none"><span id="demoText"></span><br><bdi dir="ltr"><b>admin</b> / admin123</bdi> &nbsp;·&nbsp; <bdi dir="ltr"><b>bayi</b> / bayi1234</bdi></div>
     </div>
     <div class="login-foot">AHLAN TELEKOM © 2026</div>
@@ -304,11 +319,20 @@ button.status-row { grid-template-columns: 12px minmax(0,1fr) auto; gap: 10px; m
 // إذا ضلوا فاضيين السيستم بيفتح كنسخة تجريبية ببيانات وهمية.
 const SUPABASE_URL = '';
 const SUPABASE_KEY = '';
-const OCR_API_KEY = '';
+const READ_ID = true;                  // قراءة الهوية التلقائية (على نفس الجهاز، الصورة ما بتطلع لأي شركة)
+const IDLE_MINUTES = 30;               // خروج تلقائي إذا ما في حركة (للأدمن، ولكل واحد ما اختار "تذكرني")
 const MONTHLY_TARGET = 200;            // هدف الوكيل الشهري
 const PAGE_SIZE = 50;                  // عدد الطلبات بكل صفحة
 const MAX_FILE_MB = 10;
 const DEMO = !SUPABASE_URL;
+if (self !== top) { document.documentElement.innerHTML = ''; throw new Error('framed'); } // ممنوع ينفتح جوا موقع تاني
+{ // الصفحة مسموح تحكي مع قاعدتنا بس: حتى لو تسلل كود غريب، ما بيقدر يبعت البيانات لبرا
+  const own = DEMO ? '' : ' ' + new URL(SUPABASE_URL).origin, m = document.createElement('meta');
+  m.httpEquiv = 'Content-Security-Policy';
+  m.content = "connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/" + own + own.replace('https:', 'wss:') + "; img-src 'self' data: blob:" + own;
+  document.head.appendChild(m);
+}
+const randomId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 const ACTIVE_STATUSES = ['tamam', 'aktif'];
 const DEALER_EDITABLE = ['yeni', 'iptal', 'sorunlu'];
@@ -361,10 +385,27 @@ const cloud = {
     return d.session ? this.profile(d.session.user.id) : null;
   },
   async logout() { this.me = null; await this.sb.auth.signOut({ scope: 'local' }); },
-  async changePassword(oldPw, newPw) {
-    const { error } = await this.sb.auth.signInWithPassword({ email: this.me.username + '@ahlan.local', password: oldPw });
-    if (error) throw new Error('كلمة السر الحالية غير صحيحة');
-    must(await this.sb.auth.updateUser({ password: newPw }));
+  async changePassword(oldPw, newPw) { must(await this.sb.rpc('change_password', { p_old: oldPw, p_new: newPw })); },
+  // حالة الدخول من السيرفر: ok | mfa (ناقص رمز) | ended (خلصت الجلسة) | none
+  async enter() { return must(await this.sb.rpc('enter', {})); },
+  async mfaStart() { // إذا الموبايل مربوط من قبل بيرجّع رقمه بس، وإلا رمز QR جديد
+    const all = must(await this.sb.auth.mfa.listFactors()).all.filter(f => f.factor_type === 'totp'), done = all.find(f => f.status === 'verified');
+    if (done) return { id: done.id };
+    for (const f of all) must(await this.sb.auth.mfa.unenroll({ factorId: f.id }));
+    const f = must(await this.sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'AHLAN', issuer: 'AHLAN TELEKOM' }));
+    return { id: f.id, qr: f.totp.qr_code, secret: f.totp.secret };
+  },
+  async mfaVerify(id, code) {
+    const { error } = await this.sb.auth.mfa.challengeAndVerify({ factorId: id, code });
+    if (error) throw new Error(/rate|too many|429/i.test(error.message + error.status) ? 'محاولات كتيرة، استنى شوي وجرّب' : 'الرمز غلط أو خلص وقته، اكتب الرمز الجديد');
+  },
+  async resetMfa(userId) { must(await this.sb.rpc('reset_mfa', { p_user: userId })); },
+  async signOutOthers() { must(await this.sb.rpc('sign_out_others', {})); },
+  async setMfaAll(on) { must(await this.sb.rpc('set_mfa_all', { p_on: on })); },
+  async logExport(name, count) { must(await this.sb.rpc('log_export', { p_name: name, p_count: count })); },
+  async secGet() {
+    const [set, log] = await Promise.all([this.sb.from('security_settings').select('*').maybeSingle().then(must), this.sb.from('audit_log').select('*').order('id', { ascending: false }).range(0, 49).then(must)]);
+    return { mfaAll: set.mfa_all, log };
   },
   async heartbeat() { await this.sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', this.me.id); },
   async saveProfile(p) { must(await this.sb.from('profiles').update(p).eq('id', this.me.id)); Object.assign(this.me, p); },
@@ -393,7 +434,7 @@ const cloud = {
   async updateOrder(id, row, reason) {
     const res = must(await this.sb.from('orders').update(row).eq('id', id).select().maybeSingle());
     if (!res) throw new Error('ما عندك صلاحية تعدّل هالطلب، أو تغيّرت حالته');
-    if (reason) must(await this.sb.from('order_history').insert({ order_id: id, action: 'سبب التعديل: ' + reason }));
+    if (reason) must(await this.sb.rpc('edit_reason', { p_order: id, p_text: reason }));
     return res;
   },
   async deleteOrder(id) {
@@ -402,7 +443,7 @@ const cloud = {
     if (attachments.length) await this.sb.storage.from('attachments').remove(attachments.map(a => a.path));
   },
   async addFile(orderId, file) {
-    const path = orderId + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '_' + file.name.replace(/[^a-zA-Z0-9.]/g, '_').slice(-60);
+    const path = orderId + '/' + randomId() + '_' + file.name.replace(/[^a-zA-Z0-9.]/g, '_').slice(-60);
     must(await this.sb.storage.from('attachments').upload(path, file));
     must(await this.sb.from('attachments').insert({ order_id: orderId, path, file_name: file.name, file_type: file.type, file_size: file.size }));
   },
@@ -539,6 +580,9 @@ const demo = {
     this.d.profiles.push({ id: 'u' + this.nid(), username, password, role: 'dealer', center_id: centerId, name: this.d.centers.find(c => c.id === centerId).name, last_seen: null }); this.save();
   },
   async resetPassword(userId, password) { this.d.profiles.find(p => p.id === userId).password = password; this.save(); },
+  async enter() { return 'ok'; }, async resetMfa() {}, async signOutOthers() {}, async logExport() {},
+  async setMfaAll(on) { this.d.mfaAll = on; this.save(); },
+  async secGet() { const at = m => new Date(Date.now() - m * 60000).toISOString(), who = 'الأدمن الرئيسي (admin)', ip = '192.0.2.10'; return { mfaAll: this.d.mfaAll !== false, log: [{ action: 'دخول', detail: '', user_name: who, ip, created_at: at(2) }, { action: 'تصدير بيانات', detail: 'ahlan_orders · 46', user_name: who, ip, created_at: at(95) }, { action: 'دخول', detail: '', user_name: 'Merkez Bayi (bayi)', ip: '192.0.2.44', created_at: at(180) }] }; },
   async waGet() { return null; },
   async waLink() { throw new Error('الربط بيشتغل بالنسخة الحقيقية بس، مو بالتجريبية'); },
   async waUnlink() {}
@@ -557,6 +601,39 @@ let uploadedFiles = {};
 
 // ============= الترجمة التركية =============
 const i18n = {
+  "اربط موبايلك": "Telefonunuzu bağlayın",
+  "رمز التحقق": "Doğrulama kodu",
+  "مرة وحدة بس، لحماية حسابك": "Yalnızca bir kez, hesabınızı korumak için",
+  "افتح تطبيق Authenticator واكتب الرمز": "Authenticator uygulamasını açıp kodu yazın",
+  "نزّل تطبيق Google Authenticator على موبايلك": "Telefonunuza Google Authenticator uygulamasını indirin",
+  "امسح هالرمز من التطبيق": "Uygulamayla bu kodu okutun",
+  "اكتب الرقم اللي بيطلعلك": "Çıkan numarayı yazın",
+  "ضاع موبايلك؟ تواصل مع الإدارة": "Telefonunuz mu kayboldu? Yönetimle iletişime geçin",
+  "الرمز لازم 6 أرقام": "Kod 6 haneli olmalı",
+  "الرمز غلط أو خلص وقته، اكتب الرمز الجديد": "Kod yanlış veya süresi dolmuş, yeni kodu yazın",
+  "محاولات كتيرة، استنى شوي وجرّب": "Çok fazla deneme, biraz bekleyip tekrar deneyin",
+  "انتهت الجلسة، ادخل من جديد": "Oturum sona erdi, yeniden giriş yapın",
+  "الأمان": "Güvenlik",
+  "رمز التحقق إلزامي لكل المراكز": "Tüm bayiler için doğrulama kodu zorunlu",
+  "للأدمن إلزامي دايماً": "Yönetici için her zaman zorunlu",
+  "خروج من كل الأجهزة التانية": "Diğer tüm cihazlardan çıkış yap",
+  "تم الخروج من كل الأجهزة التانية": "Diğer tüm cihazlardan çıkış yapıldı",
+  "سجل الأمان": "Güvenlik kaydı",
+  "ما في أحداث بعد": "Henüz kayıt yok",
+  "إلغاء رمز التحقق": "Doğrulama kodunu sıfırla",
+  "تم إلغاء رمز التحقق": "Doğrulama kodu sıfırlandı",
+  "إذا ضاع موبايل المركز أو تغيّر. الحساب بيطلع من كل الأجهزة، وبيربط موبايل جديد وقت يدخل.": "Bayinin telefonu kaybolduysa veya değiştiyse. Hesap tüm cihazlardan çıkar ve girişte yeni telefon bağlar.",
+  "تأكد إنه المركز نفسه اللي عم يطلب، بمكالمة مثلاً.": "İsteyenin gerçekten bayi olduğundan emin olun, örneğin telefonla arayın.",
+  "تصدير بيانات": "Veri dışa aktarma",
+  "حذف طلب": "Başvuru silme",
+  "حساب جديد": "Yeni hesap",
+  "شيفرة جديدة لحساب": "Hesaba yeni şifre",
+  "إلغاء رمز التحقق لحساب": "Doğrulama kodu sıfırlama",
+  "استرجاع حساب الأدمن": "Yönetici hesabını kurtarma",
+  "خروج من باقي الأجهزة": "Diğer cihazlardan çıkış",
+  "رمز التحقق للمراكز": "Bayiler için doğrulama kodu",
+  "حذف مركز": "Bayi silme",
+  "هالشيفرة سهلة التخمين، اختار غيرها": "Bu şifre kolay tahmin edilir, başka seçin",
  "لوحة التحكم": "Kontrol Paneli",
  "الطلبات": "Başvurular",
  "طلباتي": "Başvurularım",
@@ -857,8 +934,8 @@ const i18n = {
  "مراجعة الاستيراد": "İçe aktarma önizleme",
  "طلب جاهز": "başvuru hazır",
  "سطر فيه مشكلة وما رح ينضاف": "satır hatalı, eklenmeyecek",
- "8 أحرف على الأقل، فيها أرقام وحروف": "En az 8 karakter, rakam ve harf içermeli",
- "كلمة السر لازم 8 أحرف على الأقل": "Şifre en az 8 karakter olmalı",
+ "10 أحرف على الأقل، فيها أرقام وحروف": "En az 10 karakter, rakam ve harf içermeli",
+ "كلمة السر لازم 10 أحرف على الأقل": "Şifre en az 10 karakter olmalı",
  "كلمة السر لازم فيها أرقام وحروف": "Şifre rakam ve harf içermeli",
  "كلمة السر الجديدة لازم تختلف عن الحالية": "Yeni şifre eskisinden farklı olmalı",
  "تم حظر الدخول مؤقتاً. حاول بعد": "Giriş geçici olarak engellendi. Kalan süre:",
@@ -970,6 +1047,7 @@ function updateLoginLangTexts() {
   put('loginRemember', 'تذكرني', 'Beni hatırla');
   put('loginForgot', 'نسيت الشيفرة؟', 'Şifremi unuttum');
   put('loginBtnText', 'دخول', 'Giriş');
+  if (mfa) showMfa();
   put('demoText', 'نسخة تجريبية ببيانات وهمية. جرّب:', 'Örnek verilerle deneme sürümü. Deneyin:');
 }
 // رسمة الألياف الضوئية بشاشة الدخول
@@ -1015,48 +1093,14 @@ function isValidTurkishTC(tc) {
   if ((sum10 % 10) !== d[10]) return false;
   return true;
 }
-function compressImage(file, maxKB) {
-  return new Promise(function(resolve, reject) {
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var img = new Image();
-      img.onload = function() {
-        // حساب الأبعاد الجديدة (نقلل لـ 1200px max)
-        var maxDim = 1200;
-        var w = img.width, h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = h * (maxDim / w); w = maxDim; }
-          else { w = w * (maxDim / h); h = maxDim; }
-        }
-
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-
-        // نجرّب جودات مختلفة لحد ما نوصل لـ maxKB
-        var quality = 0.85;
-        function tryCompress() {
-          canvas.toBlob(function(blob) {
-            if (!blob) { reject(new Error('فشل الضغط')); return; }
-            if (blob.size / 1024 <= maxKB || quality <= 0.3) {
-              // نحوّله لـ File
-              var compressedFile = new File([blob], file.name, { type: 'image/jpeg' });
-              resolve(compressedFile);
-            } else {
-              quality -= 0.1;
-              tryCompress();
-            }
-          }, 'image/jpeg', quality);
-        }
-        tryCompress();
-      };
-      img.onerror = function() { reject(new Error('فشل قراءة الصورة')); };
-      img.src = e.target.result;
-    };
-    reader.onerror = function() { reject(new Error('فشل قراءة الملف')); };
-    reader.readAsDataURL(file);
+// تحميل مكتبة وقت الحاجة، ببصمة ثابتة
+const libs = {};
+function loadLib(url, hash, name, msg) {
+  return libs[name] = libs[name] || new Promise((ok, no) => {
+    const e = document.createElement('script');
+    e.src = url; e.integrity = hash; e.crossOrigin = 'anonymous';
+    e.onload = () => ok(window[name]); e.onerror = () => { delete libs[name]; no(new Error(msg)); };
+    document.head.appendChild(e);
   });
 }
 function timeAgo(iso) {
@@ -1454,7 +1498,7 @@ function doDeleteOrder(id) {
 
 // === الملفات ===
 function fileProblem(f) {
-  if (!(/^image\/(?!svg)/.test(f.type) || f.type === 'application/pdf')) return 'الملف لازم يكون صورة أو PDF';
+  if (!/^(image\/(jpeg|png|webp|heic|heif|gif|bmp)|application\/pdf)$/.test(f.type)) return 'الملف لازم يكون صورة أو PDF';
   if (f.size > MAX_FILE_MB * 1048576) return 'حجم الملف أكبر من ' + MAX_FILE_MB + ' MB';
   return '';
 }
@@ -1599,20 +1643,31 @@ function handleFileUpload(slot, inp) {
   const p = fileProblem(f);
   if (p) return showToast(p, 'error');
   uploadedFiles[slot] = f; showUploaded(slot);
-  if (slot === 1 && OCR_API_KEY && !DEMO) runOCR(f);
+  if (slot === 1 && READ_ID && f.type !== 'application/pdf') runOCR(f);
 }
-// قراءة الهوية: بتعبي رقم الهوية وتاريخ الميلاد بس
+// قراءة الصورة على نفس الجهاز (Tesseract). إذا الصورة مقلوبة منلفّها ومنجرّب مرة تانية
+async function readID(file) {
+  const cdn = 'https://cdn.jsdelivr.net/npm/', T = await loadLib(cdn + 'tesseract.js@7.0.0/dist/tesseract.min.js', 'sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM', 'Tesseract', 'OCR');
+  const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+  const worker = await T.createWorker('tur', 1, { workerPath: cdn + 'tesseract.js@7.0.0/dist/worker.min.js', corePath: cdn + 'tesseract.js-core@7.0.0', langPath: cdn + '@tesseract.js-data/tur@1.0.0/4.0.0_best_int', errorHandler: () => {} });
+  let best = {};
+  try {
+    for (const deg of [0, 90, 270, 180]) {
+      const c = document.createElement('canvas'), x = c.getContext('2d'), side = deg % 180 !== 0;
+      c.width = side ? h : w; c.height = side ? w : h;
+      x.translate(c.width / 2, c.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(img, -w / 2, -h / 2, w, h);
+      const id = extractIDData((await worker.recognize(c, { rotateAuto: true })).data.text);
+      if (id.tc) return id;
+      if (id.birth && !best.birth) best = id;
+    }
+    return best;
+  } finally { worker.terminate(); }
+}
+// بتعبي رقم الهوية وتاريخ الميلاد بس
 async function runOCR(file) {
   showUploaded(1, 'جاري قراءة الهوية...');
   try {
-    const send = file.size > 1e6 ? await compressImage(file, 1000) : file;
-    const read = async (lang, engine) => {
-      const fd = new FormData();
-      Object.entries({ file: send, language: lang, detectOrientation: 'true', scale: 'true', OCREngine: engine, apikey: OCR_API_KEY }).forEach(([k, v]) => fd.append(k, v));
-      const r = await (await fetch('https://api.ocr.space/parse/image', { method: 'POST', body: fd })).json();
-      return r.ParsedResults && r.ParsedResults[0] ? r.ParsedResults[0].ParsedText || '' : '';
-    };
-    const id = extractIDData(await read('tur', '2') || await read('eng', '1'));
+    const id = await readID(file);
     if (uploadedFiles[1] !== file) return;
     let n = 0;
     [['f_tc', id.tc], ['f_birth', id.birth]].forEach(([k, v]) => { if (v && $(k) && !$(k).value) { $(k).value = v; n++; } });
@@ -1653,8 +1708,14 @@ function openCenterForm(id) {
     + '<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-weight:700">حساب دخول المركز</div>'
     + field('اسم المستخدم', acc ? '<input class="form-input" value="' + esc(acc.username) + '" disabled>' : input('cUsername', '', 'dir="ltr" autocomplete="off" placeholder="mohsen"'))
     + field(acc ? 'كلمة سر جديدة (فاضي = بدون تغيير)' : 'كلمة السر', input('cPassword', '', 'dir="ltr" autocomplete="new-password"')),
-    '<button class="btn btn-primary" onclick="saveCenter(' + (id || 'null') + ')">' + IC.check + 'حفظ</button>');
+    (acc ? '<button class="btn" onclick="confirmResetMfa(' + id + ')">إلغاء رمز التحقق</button>' : '') + '<button class="btn btn-primary" onclick="saveCenter(' + (id || 'null') + ')">' + IC.check + 'حفظ</button>');
 }
+function confirmResetMfa(id) {
+  const acc = accountsOf(id)[0];
+  modal('إلغاء رمز التحقق', esc(acc.name), 'إذا ضاع موبايل المركز أو تغيّر. الحساب بيطلع من كل الأجهزة، وبيربط موبايل جديد وقت يدخل.<br><br>تأكد إنه المركز نفسه اللي عم يطلب، بمكالمة مثلاً.',
+    '<button class="btn btn-danger solid" onclick="doResetMfa(' + id + ')">إلغاء رمز التحقق</button>');
+}
+function doResetMfa(id) { run(async () => { await db.resetMfa(accountsOf(id)[0].id); closeModal(); showToast('تم إلغاء رمز التحقق', 'success'); }); }
 function saveCenter(id) {
   const name = val('cName'), parent = Number(val('cParent')) || null, user = val('cUsername').toLowerCase(), pw = val('cPassword'), acc = id && accountsOf(id)[0];
   const bad = !name ? 'لازم تكتب اسم المركز' : user && !/^[a-z0-9._-]{3,30}$/.test(user) ? 'اسم المستخدم لازم 3-30 حرف إنجليزي أو رقم' : user && !pw ? 'لازم تكتب كلمة السر للحساب' : pw && !acc && !user ? 'لازم تكتب اسم المستخدم' : pw && pwProblem(pw);
@@ -1791,16 +1852,7 @@ async function waPoll() {
 }
 
 // === استيراد وتصدير ===
-let xlsxLib = null;
-function loadXLSX() { // بتتحمّل بس وقت الحاجة
-  xlsxLib = xlsxLib || new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
-    s.onload = () => ok(window.XLSX); s.onerror = () => { xlsxLib = null; no(new Error('تعذر تحميل مكتبة Excel - تأكد من الإنترنت')); };
-    document.head.appendChild(s);
-  });
-  return xlsxLib;
-}
+function loadXLSX() { return loadLib('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'XLSX', 'تعذر تحميل مكتبة Excel - تأكد من الإنترنت'); }
 function downloadBlob(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1814,6 +1866,7 @@ function toCSV(rows) {
 function saveSheet(name, header, rows, format) {
   if (!rows.length) return showToast('لا توجد بيانات للتصدير', 'info');
   run(async () => {
+    await db.logExport(name, rows.length); // كل تصدير بينكتب بسجل الأمان
     if (format === 'csv') downloadBlob(name + '.csv', new Blob([toCSV([header, ...rows])], { type: 'text/csv;charset=utf-8' }));
     else {
       const X = await loadXLSX(), ws = X.utils.aoa_to_sheet([header, ...rows]), wb = X.utils.book_new();
@@ -1920,9 +1973,22 @@ pages.settings = () => {
   const me = state.me, c = findCenter(me.center_id), pw = (id, label, extra) => field(label, '<div class="field-input-wrap"><input class="form-input" id="' + id + '" type="password" dir="ltr" ' + (extra || '') + '><button class="field-toggle" type="button" onclick="togglePw(\'' + id + '\')">' + IC.eye + '</button></div>');
   return head('الإعدادات', '') + panel('إعدادات الحساب', '@' + esc(me.username), '<div class="form-grid">' + field('الاسم', input('settingsName', me.name)) + field('الجوال', input('settingsPhone', me.phone, 'dir="ltr"')) + (c ? field('المركز', '<input class="form-input" value="' + esc(c.name) + '" disabled>') : '')
     + field('اللغة', '<select class="form-select" onchange="setLang(this.value)">' + '<option value="ar"' + (state.lang === 'ar' ? ' selected' : '') + '>&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</option><option value="tr"' + (state.lang === 'tr' ? ' selected' : '') + '>Türkçe</option></select>') + '</div><button class="btn btn-primary" style="margin-top:14px" onclick="saveAccountSettings()">حفظ التغييرات</button>')
-    + panel('تغيير كلمة السر', '', '<div class="form-grid">' + pw('oldPassword', 'كلمة السر الحالية') + '<div></div>' + pw('newPassword', 'كلمة السر الجديدة', 'autocomplete="new-password"') + pw('confirmPassword', 'تأكيد كلمة السر الجديدة', 'autocomplete="new-password"') + '</div><div style="font-size:12px;color:var(--text-3);margin-top:10px">8 أحرف على الأقل، فيها أرقام وحروف</div><button class="btn btn-primary" style="margin-top:14px" onclick="changePassword()">تحديث كلمة السر</button>');
+    + panel('تغيير كلمة السر', '', '<div class="form-grid">' + pw('oldPassword', 'كلمة السر الحالية') + '<div></div>' + pw('newPassword', 'كلمة السر الجديدة', 'autocomplete="new-password"') + pw('confirmPassword', 'تأكيد كلمة السر الجديدة', 'autocomplete="new-password"') + '</div><div style="font-size:12px;color:var(--text-3);margin-top:10px">10 أحرف على الأقل، فيها أرقام وحروف</div><button class="btn btn-primary" style="margin-top:14px" onclick="changePassword()">تحديث كلمة السر</button>')
+    + panel('الأمان', '', '<div id="secBox"><button class="btn" onclick="signOutOthers()">خروج من كل الأجهزة التانية</button></div>') + (secLoad(), '');
 };
-function pwProblem(p) { return p.length < 8 ? 'كلمة السر لازم 8 أحرف على الأقل' : !/[0-9]/.test(p) || !/[a-z]/i.test(p) ? 'كلمة السر لازم فيها أرقام وحروف' : ''; }
+// الأدمن: رمز التحقق للمراكز + آخر 50 حدث أمني
+async function secLoad() {
+  if (!isAdmin()) return;
+  try {
+    const r = await db.secGet(), box = $('secBox'); if (!box) return;
+    box.innerHTML = autoTranslate('<button class="switch-row" role="switch" aria-checked="' + r.mfaAll + '" onclick="toggleMfaAll(' + !r.mfaAll + ')"><span>رمز التحقق إلزامي لكل المراكز<small>للأدمن إلزامي دايماً</small></span><span class="switch"></span></button>'
+      + '<button class="btn" style="margin:16px 0" onclick="signOutOthers()">خروج من كل الأجهزة التانية</button><div class="form-section-head">سجل الأمان</div><div class="recent-list">'
+      + (r.log.map(x => '<div class="recent-item still"><div class="recent-info"><div class="recent-name">' + esc(t(x.action)) + '</div><div class="recent-meta">' + esc([x.user_name, x.action === 'دخول' ? '' : x.detail].filter(Boolean).join(' · ')) + '</div></div><span class="muted"><bdi>' + esc(localDateTime(x.created_at)) + '</bdi><br><bdi>' + esc(x.ip) + '</bdi></span></div>').join('') || empty('ما في أحداث بعد')) + '</div>');
+  } catch (e) { console.warn('security', e.message); }
+}
+function toggleMfaAll(on) { run(async () => { await db.setMfaAll(on); await secLoad(); showToast('تم الحفظ', 'success'); }); }
+function signOutOthers() { run(async () => { await db.signOutOthers(); showToast('تم الخروج من كل الأجهزة التانية', 'success'); }); }
+function pwProblem(p) { return p.length < 10 ? 'كلمة السر لازم 10 أحرف على الأقل' : !/[0-9]/.test(p) || !/[a-z]/i.test(p) ? 'كلمة السر لازم فيها أرقام وحروف' : ''; }
 function togglePw(id) { $(id).type = $(id).type === 'password' ? 'text' : 'password'; }
 function saveAccountSettings() {
   const p = { name: val('settingsName'), phone: val('settingsPhone') };
@@ -1952,11 +2018,39 @@ async function doLogin() {
     const me = await db.login(u, p);
     if (!me) { recordFailedLogin(); const l = isLocked(); return loginError(l ? 'تم حظر الدخول مؤقتاً. حاول بعد ' + formatLockTime(l) : 'اسم المستخدم أو الشيفرة غير صحيحة'); }
     resetLockData();
-    await enterApp(me);
+    await gate(me);
   } catch (e) { console.error(e); loginError(errText(e)); }
   finally { $('loginBtn').disabled = false; $('loginBtn').classList.remove('loading'); }
 }
-let syncTimer = null;
+// ما حدا بيدخل قبل ما السيرفر نفسه يقول "ok"
+let mfa = null;
+async function gate(me) {
+  const st = await db.enter();
+  if (st === 'ok') { mfa = null; $('mfaStep').innerHTML = ''; await enterApp(me); $('mfaStep').parentNode.classList.remove('mfa'); return; }
+  if (st !== 'mfa') { await db.logout(); throw new Error('انتهت الجلسة، ادخل من جديد'); }
+  mfa = { me, ...await db.mfaStart() }; showMfa();
+}
+function showMfa() {
+  const qr = /^data:image\/svg\+xml/.test(mfa.qr || '');
+  $('mfaStep').parentNode.classList.add('mfa');
+  $('mfaStep').innerHTML = autoTranslate('<h1 class="form-title">' + (qr ? 'اربط موبايلك' : 'رمز التحقق') + '</h1><div class="form-subtitle">' + (qr ? 'مرة وحدة بس، لحماية حسابك' : 'افتح تطبيق Authenticator واكتب الرمز') + '</div>'
+    + (qr ? '<ol class="mfa-steps"><li>نزّل تطبيق Google Authenticator على موبايلك</li><li>امسح هالرمز من التطبيق</li><li>اكتب الرقم اللي بيطلعلك</li></ol><img class="mfa-qr" id="mfaQr" alt="QR"><div class="mfa-secret">' + esc(mfa.secret) + '</div>' : '')
+    + '<input class="field-input" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="رمز التحقق" oninput="' + digits + ';if(this.value.length===6)submitMfa()">'
+    + '<button class="btn-login" id="mfaBtn" onclick="submitMfa()">تأكيد</button><div class="mfa-foot"><span>ضاع موبايلك؟ تواصل مع الإدارة</span><button class="link" onclick="logout()">رجوع</button></div>');
+  if (qr) $('mfaQr').src = mfa.qr;
+  $('mfaCode').focus();
+}
+async function submitMfa() {
+  const code = val('mfaCode'); loginError('');
+  if (!/^\d{6}$/.test(code)) return loginError('الرمز لازم 6 أرقام');
+  if (!mfa || $('mfaBtn').disabled) return;
+  $('mfaBtn').disabled = true;
+  try { await db.mfaVerify(mfa.id, code); await gate(mfa.me); }
+  catch (e) { console.warn(e.message); loginError(errText(e)); if ($('mfaCode')) { $('mfaCode').value = ''; $('mfaCode').focus(); } }
+  finally { if ($('mfaBtn')) $('mfaBtn').disabled = false; }
+}
+let syncTimer = null, lastMove = Date.now();
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(k => document.addEventListener(k, () => { lastMove = Date.now(); }, { passive: true }));
 async function enterApp(me) {
   state.me = me; state.mode = me.role;
   await reloadData(); // إذا فشل التحميل منضل بشاشة الدخول مع رسالة، مو سيستم فاضي
@@ -1967,8 +2061,11 @@ async function enterApp(me) {
 }
 // تحديث تلقائي كل دقيقة، وما بيشتغل وقت الكتابة أو فتح نافذة
 async function autoSync() {
-  if (!state.me || document.hidden) return;
+  if (!state.me) return;
+  if (!DEMO && (isAdmin() || localStorage.getItem('ahlan_remember') === '0') && Date.now() - lastMove > IDLE_MINUTES * 60000) return logout();
+  if (document.hidden) return;
   try {
+    if (await db.enter() !== 'ok') return logout(); // انلغت الجلسة من السيرفر
     await db.heartbeat();
     const quiet = () => state.me && !busy && !$('modalOverlay').classList.contains('open') && !$('globalSearch').value && ['dashboard', 'orders', 'expired', 'centers', 'inventory', 'goal'].includes(state.page) && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
     if (quiet()) { await reloadData(); if (quiet()) render(); }
@@ -1989,7 +2086,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $('loginUsername').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPassword').focus(); });
   if (DEMO) { $('demoHint').style.display = 'block'; }
-  try { const me = await db.restore(); if (me) await enterApp(me); } catch (e) { console.error(e); state.me = null; loginError(errText(e)); }
+  try { const me = await db.restore(); if (me) await gate(me); } catch (e) { console.error(e); state.me = null; loginError(errText(e)); }
 });
 </script>
 </body>
