@@ -498,13 +498,14 @@ const cloud = {
 // ═══════════════════════════════════════════════════════════
 //        نسخة تجريبية: بيانات وهمية محفوظة بهالمتصفح بس
 // ═══════════════════════════════════════════════════════════
+const DEMO_KEY = 'ahlan_demo_7'; // كل إصدار بياناته لحال، حتى نافذة قديمة مفتوحة ما تكتب فوق الجديدة
 const demo = {
   me: null, d: null, files: {},
   load() {
-    try { this.d = JSON.parse(localStorage.getItem('ahlan_demo')); } catch (e) {}
+    try { this.d = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch (e) {}
     if (!this.d || this.d.v !== 7) this.seed();
   },
-  save() { localStorage.setItem('ahlan_demo', JSON.stringify(this.d)); },
+  save() { localStorage.setItem(DEMO_KEY, JSON.stringify(this.d)); },
   nid() { return ++this.d.seq; },
   seed() {
     const now = Date.now(), day = 864e5, iso = n => new Date(now - n * day).toISOString();
@@ -553,7 +554,7 @@ const demo = {
   },
   async logout() { this.me = null; authStorage.removeItem('ahlan_demo_user'); },
   async changePassword(o, n) { if (this.me.password !== o) throw new Error('كلمة السر الحالية غير صحيحة'); this.me.password = n; this.save(); },
-  watch(ping) { window.addEventListener('storage', e => { if (e.key !== 'ahlan_demo' || !this.me) return; const id = this.me.id; this.load(); this.me = this.d.profiles.find(p => p.id === id) || this.me; ping(); }); }, // نافذة تانية بنفس الجهاز
+  watch(ping) { window.addEventListener('storage', e => { if (e.key !== DEMO_KEY || !e.newValue || !this.me) return; const id = this.me.id; this.load(); this.me = this.d.profiles.find(p => p.id === id) || this.me; ping(); }); }, // نافذة تانية بنفس الجهاز
   async changedSince(at) { return (await this.loadAll()).orders.filter(o => o.updated_at > at); },
   async heartbeat() { this.me.last_seen = new Date().toISOString(); this.save(); },
   async saveProfile(p) { Object.assign(this.me, p); this.save(); },
