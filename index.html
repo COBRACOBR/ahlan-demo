@@ -204,7 +204,10 @@ button.status-row { grid-template-columns: 12px minmax(0,1fr) auto; gap: 10px; m
 .pagination { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; color: var(--text-2); } .pag-controls { display: flex; align-items: center; gap: 6px; }
 .pag-btn { width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--border); display: grid; place-items: center; } .pag-btn:hover { background: var(--hover); } .pag-btn:disabled { opacity: .35; pointer-events: none; }
 
-.table-row.fresh { background: var(--primary-pale); box-shadow: inset 3px 0 0 var(--primary); } [dir=rtl] .table-row.fresh { box-shadow: inset -3px 0 0 var(--primary); } .recent-item.unread { background: var(--primary-pale); } .new-n { background: var(--primary); color: #fff; border-radius: 9px; padding: 1px 7px; font-size: 12px; font-weight: 700; margin-inline-start: 4px; }
+.table-row.fresh { background: var(--primary-pale); box-shadow: inset 3px 0 0 var(--primary); } [dir=rtl] .table-row.fresh { box-shadow: inset -3px 0 0 var(--primary); } #modal .info-value bdi { display: inline-block; } .g-mini { margin-top: 5px; } .g-mini .status-badge { font-size: 12px; padding: 2px 8px; }
+.g-row { display: flex; align-items: center; gap: 14px; padding: 13px 18px; border-top: 1px solid var(--border); cursor: pointer; } .g-row:hover { background: var(--hover); } .table-toolbar + .g-row { border-top: 0; } .g-who { flex: 1; min-width: 0; } .g-note { color: var(--rose); font-size: 13.5px; } .g-when { font-size: 13.5px; color: var(--text-2); white-space: nowrap; }
+.g-btns { display: flex; gap: 8px; flex-wrap: wrap; } .g-row .btn { min-height: 38px; padding: 0 13px; font-size: 14px; } .g-clock { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; } .g-clock .i { width: 16px; height: 16px; } .g-clock.low { color: var(--rose); } .g-box { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--hover); } .g-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.recent-item.unread { background: var(--primary-pale); } .new-n { background: var(--primary); color: #fff; border-radius: 9px; padding: 1px 7px; font-size: 12px; font-weight: 700; margin-inline-start: 4px; }
 
 /* النماذج */
 .for-center { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border: 1.5px solid var(--primary-ink); border-radius: 12px; background: var(--primary-pale); color: var(--primary-ink); font-weight: 600; } .for-center .form-select { width: auto; min-width: 190px; max-width: 320px; } .for-center label { white-space: nowrap; }
@@ -279,7 +282,7 @@ button.status-row { grid-template-columns: 12px minmax(0,1fr) auto; gap: 10px; m
   .form-grid.order-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .order-grid .form-field.full { grid-column: 1/-1; } .uploads { grid-template-columns: 1fr 1fr; } .uploads .upload-zone { padding: 8px 10px; min-height: 54px; font-size: 13.5px; } .for-center { width: 100%; } .for-center .form-select { flex: 1; min-width: 0; } .page-actions:has(.for-center) { width: 100%; }
   .form-grid, .info-grid { grid-template-columns: minmax(0,1fr); } .info-grid { grid-template-columns: 1fr 1fr; } .form-section-head, .form-section-body { padding-inline: 16px; }
   .tree-node { grid-template-columns: 18px 38px minmax(0,1fr) auto; } .tree-children-count { display: none; } .tree-node > :last-child { grid-column: 3/-1; } .tree-children { margin-inline-start: 10px; padding-inline-start: 4px; } .meter { width: 60px; }
-  .modal-foot .btn { flex: 1; }
+  .modal-foot .btn { flex: 1; } .g-row { flex-wrap: wrap; } .g-row .g-btns { width: 100%; } .g-row .btn, .g-box .btn { flex: 1 1 auto; padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media print { .sidebar, .live-map, .topbar, .tabbar, .page-actions, .tbl-actions { display: none !important; } }
@@ -351,6 +354,8 @@ if (self !== top) { document.documentElement.innerHTML = ''; throw new Error('fr
 const randomId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 const ACTIVE_STATUSES = ['tamam', 'aktif'];
+const CLOSED = ['iptal', 'tamam', 'aktif'];
+const GOCBIL_MS = 5 * 36e5; // مدة موافقة الزبون على Göçbil: 5 ساعات (نفسها مكتوبة بـ supabase-setup.sql)
 const DEALER_EDITABLE = ['yeni', 'iptal', 'sorunlu'];
 const DELETABLE = ['yeni', 'iptal'];
 const DEFAULT_STATUSES = [
@@ -460,6 +465,7 @@ const cloud = {
     if (reason) must(await this.sb.rpc('edit_reason', { p_order: id, p_text: reason }));
     return res;
   },
+  async gocbil(id, step, note) { return must(await this.sb.rpc('gocbil_step', { p_order: id, p_step: step, p_note: note })); },
   async deleteOrder(id) { if (!must(await this.sb.from('orders').delete().eq('id', id).select('id')).length) throw new Error('ما انحذف - تأكد من حالة الطلب'); },
   // الصور عند Cloudflare (cloudflare/worker.js). كل طلب معه جلسة المستخدم، والقاعدة بتقرر إذا مسموح
   async files(path, opt = {}) {
@@ -498,19 +504,19 @@ const cloud = {
 // ═══════════════════════════════════════════════════════════
 //        نسخة تجريبية: بيانات وهمية محفوظة بهالمتصفح بس
 // ═══════════════════════════════════════════════════════════
-const DEMO_KEY = 'ahlan_demo_7'; // كل إصدار بياناته لحال، حتى نافذة قديمة مفتوحة ما تكتب فوق الجديدة
+const DEMO_KEY = 'ahlan_demo_8'; // كل إصدار بياناته لحال، حتى نافذة قديمة مفتوحة ما تكتب فوق الجديدة
 const demo = {
   me: null, d: null, files: {},
   load() {
     try { this.d = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch (e) {}
-    if (!this.d || this.d.v !== 7) this.seed();
+    if (!this.d || this.d.v !== 8) this.seed();
   },
   save() { localStorage.setItem(DEMO_KEY, JSON.stringify(this.d)); },
   nid() { return ++this.d.seq; },
   seed() {
     const now = Date.now(), day = 864e5, iso = n => new Date(now - n * day).toISOString();
     this.d = {
-      v: 7, seq: 1000,
+      v: 8, seq: 1000,
       profiles: [
         { id: 'u1', username: 'admin', password: 'admin123', name: 'الأدمن الرئيسي', role: 'admin', center_id: null, last_seen: null },
         { id: 'u2', username: 'bayi', password: 'bayi1234', name: 'Merkez Bayi', role: 'dealer', center_id: 1, last_seen: null },
@@ -534,6 +540,8 @@ const demo = {
       });
     }
     this.d.orders.sort((a, b) => b.id - a.id);
+    [['istek', .3], ['girildi', 1.4], ['girildi', 7], ['sorun', 2, 'Kimlik fotoğrafı okunmuyor'], ['onay', 3]].forEach(([g, h, n], k) => // مثال عن كل مرحلة، لكل مركز
+      this.d.centers.forEach(c => { const o = this.d.orders.filter(o => o.center_id === c.id && !CLOSED.includes(o.status))[k + 1]; if (o) Object.assign(o, { gocbil: g, gocbil_note: n || null, gocbil_at: new Date(now - h * 36e5).toISOString() }); }));
     this.save();
   },
   tree(id) { return [id, ...this.d.centers.filter(c => c.parent === id).flatMap(c => this.tree(c.id))]; },
@@ -579,6 +587,7 @@ const demo = {
     const changed = Object.keys(row).some(k => !k.startsWith('status') && row[k] !== o[k]);
     Object.assign(o, row); if (!admin) o.status = 'yeni';
     if (!['sorunlu', 'iptal'].includes(o.status)) o.status_note = '';
+    if (o.status === 'iptal') o.gocbil = o.gocbil_note = o.gocbil_at = null;
     o.updated_at = new Date().toISOString(); if (old !== o.status) o.status_at = o.updated_at;
     if (!ACTIVE_STATUSES.includes(o.status)) o.activated_at = null;
     else if (!ACTIVE_STATUSES.includes(old)) o.activated_at = new Date().toISOString();
@@ -587,6 +596,18 @@ const demo = {
     if (changed) this.log(id, 'تعديل بيانات الطلب');
     if (old !== o.status) this.log(id, 'تغيير الحالة من "' + lbl(old) + '" إلى "' + lbl(o.status) + '"' + (o.status_note ? ' · السبب: ' + o.status_note : ''));
     if (reason) this.log(id, 'سبب التعديل: ' + reason);
+    this.save(); return { ...o };
+  },
+  async gocbil(id, step, note) { // نفس قواعد gocbil_step بالقاعدة
+    const o = this.d.orders.find(x => x.id === id), admin = this.me.role === 'admin', cur = o.gocbil || '', now = new Date().toISOString();
+    if (CLOSED.includes(o.status)) throw new Error('الطلب خالص أو ملغى، ما بينبعت على Göçbil');
+    const again = step === cur && admin && cur === 'girildi' && Date.now() - Date.parse(o.gocbil_at) > GOCBIL_MS;
+    if (step === cur ? !again : admin ? step === 'iptal' : !({ istek: ['', 'girildi', 'sorun'], '': ['istek'], onay: ['girildi'], iptal: ['istek', 'girildi', 'sorun'] }[step] || []).includes(cur)) throw new Error('تغيّرت مرحلة الطلب، شوفها وجرّب مرة تانية');
+    if (['sorun', 'iptal'].includes(step) && !note) throw new Error('اكتب السبب');
+    if (step === 'iptal') Object.assign(o, { gocbil: null, gocbil_note: null, gocbil_at: null, status: 'iptal', status_note: note, status_at: now });
+    else Object.assign(o, { gocbil: step || null, gocbil_note: step === 'sorun' ? note : null, gocbil_at: now });
+    o.updated_at = now;
+    this.log(id, 'Göçbil: ' + { istek: 'المركز طلب الإدخال', girildi: 'تم الإدخال، بانتظار موافقة الزبون', sorun: 'رجع بمشكلة · السبب: ' + note, onay: 'الزبون وافق', iptal: 'المركز شاله ولغى الطلب', '': 'تراجع عن الإرسال' }[step]);
     this.save(); return { ...o };
   },
   async deleteOrder(id) { for (const k of ['attachments', 'history']) this.d[k] = this.d[k].filter(x => x.order_id !== id); this.d.orders = this.d.orders.filter(o => o.id !== id); this.save(); },
@@ -625,7 +646,7 @@ const db = DEMO ? demo : cloud;
 // ============= STATE =============
 const state = {
   mode: 'dealer', page: 'dashboard', activeFilter: 'all', centerFilter: 'all', subCenterFilter: 'all',
-  ordersPage: 1, importTab: 'import', invMonth: '', invCenter: 'all', editId: null, me: null,
+  ordersPage: 1, gTab: '', importTab: 'import', invMonth: '', invCenter: 'all', editId: null, me: null,
   lang: localStorage.getItem('ahlan_lang') === 'tr' ? 'tr' : 'ar',
   theme: localStorage.getItem('ahlan_theme') === 'dark' ? 'dark' : 'light'
 };
@@ -634,6 +655,49 @@ let uploadedFiles = {};
 
 // ============= الترجمة التركية =============
 const i18n = {
+  "لسا ما انبعت": "Henüz gönderilmedi",
+  "بانتظار الإدخال": "Giriş bekliyor",
+  "بانتظار موافقة الزبون": "Müşteri onayı bekliyor",
+  "خلص الوقت بلا موافقة": "Süre doldu, onay yok",
+  "رجع بمشكلة": "Sorunla döndü",
+  "الزبون وافق": "Müşteri onayladı",
+  "باقي": "Kalan",
+  "دخّلته على Göçbil": "Göçbil'e girdim",
+  "في مشكلة": "Sorun var",
+  "إلغاء الطلب": "Başvuruyu iptal et",
+  "دخّلته مرة تانية": "Tekrar girdim",
+  "لسا ما وافق": "Henüz onaylamadı",
+  "ابعت على Göçbil": "Göçbil'e gönder",
+  "تراجع": "Geri al",
+  "ابعته مرة تانية": "Tekrar gönder",
+  "المركز لسا ما طلب إدخاله.": "Bayi henüz giriş istemedi.",
+  "لما الزبون يكون جاهز يعطي الموافقة، ابعته لندخّله.": "Müşteri onay vermeye hazır olduğunda gönderin, girişini yapalım.",
+  "المركز بانتظارك تدخّله.": "Bayi girişi yapmanızı bekliyor.",
+  "وصل للإدارة. رح يجيك إشعار أول ما يدخل.": "Yönetime ulaştı. Girilince bildirim alacaksınız.",
+  "الزبون لازم يوافق قبل ما يخلص الوقت.": "Müşteri süre dolmadan onaylamalı.",
+  "مرقت 5 ساعات والزبون ما وافق.": "5 saat geçti, müşteri onaylamadı.",
+  "خلصت مرحلة Göçbil.": "Göçbil aşaması tamamlandı.",
+  "السبب:": "Neden:",
+  "دخّل الطلبات اللي بعتتها المراكز": "Bayilerin gönderdiği başvuruları girin",
+  "ابعت الطلب، وبعد ما يدخل بيكون مع الزبون 5 ساعات ليوافق": "Başvuruyu gönderin; girildikten sonra müşterinin onay için 5 saati var",
+  "ما في طلبات هون": "Burada başvuru yok",
+  "انبعت للإدارة لتدخّله على Göçbil": "Göçbil girişi için yönetime gönderildi",
+  "تم، ووصل للمركز إن الزبون لازم يوافق": "Tamam, bayiye müşterinin onaylaması gerektiği bildirildi",
+  "رجع للمركز مع السبب": "Nedeniyle birlikte bayiye geri gönderildi",
+  "تمام، الزبون وافق": "Tamam, müşteri onayladı",
+  "التغى الطلب وطلع من قائمة Göçbil": "Başvuru iptal edildi ve Göçbil listesinden çıktı",
+  "تراجعت عن الإرسال": "Gönderim geri alındı",
+  "الطلب بيصير ملغى وبيطلع من قائمة Göçbil. إذا انحلت المشكلة، عدّله وابعته من جديد.": "Başvuru iptal olur ve Göçbil listesinden çıkar. Sorun çözülürse düzenleyip yeniden gönderin.",
+  "بيرجع للمركز مع السبب، ليصلّحه ويبعته مرة تانية.": "Nedeniyle bayiye döner; düzeltip tekrar gönderebilir.",
+  "نعم، الغيه": "Evet, iptal et",
+  "رجّعه للمركز": "Bayiye geri gönder",
+  "اكتب السبب": "Nedeni yazın",
+  "الطلب خالص أو ملغى، ما بينبعت على Göçbil": "Başvuru tamamlanmış veya iptal, Göçbil'e gönderilemez",
+  "تغيّرت مرحلة الطلب، شوفها وجرّب مرة تانية": "Başvurunun aşaması değişti, kontrol edip tekrar deneyin",
+  "المركز طلب الإدخال": "Bayi giriş istedi",
+  "تم الإدخال، بانتظار موافقة الزبون": "Girildi, müşteri onayı bekleniyor",
+  "المركز شاله ولغى الطلب": "Bayi listeden çıkarıp iptal etti",
+  "تراجع عن الإرسال": "Gönderim geri alındı",
   "آخر التغييرات": "Son değişiklikler",
   "تغيّروا": "değişti", "طلبات فيها مشكلة": "sorunlu başvuru", "بانتظار المراجعة": "İnceleme bekliyor", "بدها متابعة بسرعة": "Acil takip gerekli",
   "إغلاق الكل": "Tümünü kapat", "النتائج كتيرة، اكتب أكتر لتضيّقها": "Çok sonuç var, daraltmak için daha fazla yazın",
@@ -1327,6 +1391,7 @@ function mapOrder(o) {
   return {
     id: o.id, name: o.name, phone: o.phone, tc: o.tc, birth: o.birth, bbk: o.bbk, address: o.address, city: o.city || cityOfAddress(o.address), district: o.district,
     campaign: o.campaign, speed: o.speed, modem: o.modem, months: o.contract_months || 12, status: o.status, note: o.status_note || '',
+    g: o.gocbil || '', gNote: o.gocbil_note || '', gAt: Date.parse(o.gocbil_at) || 0,
     centerId: o.center_id, centerName: o.center_name, uploadedBy: o.uploaded_by || '', date: localDate(o.created_at), activated: o.activated_at ? localDate(o.activated_at) : '',
     statusAt: Date.parse(o.status_at || o.created_at) || 0, updated: o.updated_at || o.created_at
   };
@@ -1369,9 +1434,9 @@ const newOrders = () => data.orders.filter(o => !isMine(o) && o.statusAt > (stat
 const newExpired = () => computeContracts().filter(c => c.daysLeft < 0 && c.end >= (state.seen._expired || '')).length;
 // الجرس: للأدمن الجديد والمشاكل، وللمركز المشاكل والملغي
 const alerts = () => data.orders.filter(o => (isAdmin() ? ['yeni', 'sorunlu'] : ['sorunlu', 'iptal']).includes(o.status) && !isMine(o));
-const newAlerts = () => alerts().some(o => o.statusAt > (state.seen._bell || 0));
+const newAlerts = () => gNews(state.seen._bell || 0).length > 0 || alerts().some(o => o.statusAt > (state.seen._bell || 0));
 function markOpened() {
-  if (state.page === 'orders') state.seen._orders = newest(); else if (state.page === 'expired') state.seen._expired = localDate(); else return;
+  if (state.page === 'orders') state.seen._orders = newest(); else if (state.page === 'expired') state.seen._expired = localDate(); else if (state.page === 'gocbil') state.seen._gocbil = newestG(); else return;
   saveSeen();
 }
 const navConfig = {
@@ -1379,8 +1444,9 @@ const navConfig = {
   admin: [
     { id: 'dashboard', icon: 'layout-dashboard', label: 'لوحة التحكم', top: true },
     { id: 'orders', icon: 'file-text', label: 'الطلبات', badge: newOrders, top: true },
+    { id: 'gocbil', icon: 'send', label: 'Göçbil', badge: () => gNews(state.seen._gocbil ?? state.seen.base).length, badgeClass: 'rose', top: true },
     { id: 'centers', icon: 'building-2', label: 'المراكز', top: true },
-    { id: 'inventory', icon: 'circle-check-big', label: 'جرد المفعّل', top: true },
+    { id: 'inventory', icon: 'circle-check-big', label: 'جرد المفعّل', top: true, wide: true },
     { id: 'expired', icon: 'file-warning', label: 'العقود المنتهية', badge: newExpired, badgeClass: 'rose', top: true, wide: true },
     { id: 'campaigns', icon: 'tags', label: 'إدارة الحملات' },
     { id: 'statuses', icon: 'list-checks', label: 'إدارة الحالات' },
@@ -1390,16 +1456,17 @@ const navConfig = {
   dealer: [
     { id: 'dashboard', icon: 'layout-dashboard', label: 'لوحة التحكم', top: true },
     { id: 'orders', icon: 'file-text', label: 'طلباتي', badge: newOrders, top: true },
+    { id: 'gocbil', icon: 'send', label: 'Göçbil', badge: () => gNews(state.seen._gocbil ?? state.seen.base).length, badgeClass: 'rose', top: true },
     { id: 'whatsapp', icon: 'message-circle', label: 'واتساب', top: true },
     { id: 'centers', icon: 'building-2', label: 'مراكزي', top: true },
-    { id: 'inventory', icon: 'circle-check-big', label: 'جرد المفعّل', top: true },
+    { id: 'inventory', icon: 'circle-check-big', label: 'جرد المفعّل', top: true, wide: true },
     { id: 'goal', icon: 'target', label: 'هدفي الشهري', top: true, wide: true },
     { id: 'settings', icon: 'settings', label: 'الإعدادات' }]
 };
 const ADMIN_ONLY = ['expired', 'campaigns', 'import', 'statuses'];
 // مكانك (الصفحة والفلتر ورقم الصفحة) محفوظ بسجل المتصفح: بيضل بعد التحديث، وزر الرجوع بيشتغل
-const VIEW = ['page', 'activeFilter', 'centerFilter', 'subCenterFilter', 'ordersPage', 'invMonth', 'invCenter', 'importTab', 'editId'];
-const NO_FILTER = { activeFilter: 'all', centerFilter: 'all', subCenterFilter: 'all', ordersPage: 1 };
+const VIEW = ['page', 'activeFilter', 'centerFilter', 'subCenterFilter', 'ordersPage', 'gTab', 'invMonth', 'invCenter', 'importTab', 'editId'];
+const NO_FILTER = { activeFilter: 'all', centerFilter: 'all', subCenterFilter: 'all', ordersPage: 1, gTab: '' };
 function saveView(push) {
   const v = { uid: state.me.id, y: push ? 0 : Math.round(window.scrollY) }; VIEW.forEach(k => { v[k] = state[k]; });
   try { history[push ? 'pushState' : 'replaceState'](v, '', '#' + state.page); } catch (e) { console.warn(e.message); }
@@ -1445,8 +1512,8 @@ function renderSidebar() {
       const b = it.badge ? it.badge() : 0;
       return '<button class="nav-item ' + (it.top ? 'in-top ' : '') + (it.wide ? 'wide ' : '') + (state.page === it.id ? 'active' : '') + '" onclick="navigate(\'' + it.id + '\')">' + ic(it.icon) + '<span>' + it.label + '</span>' + (b ? '<span class="nav-badge ' + (it.badgeClass || '') + '">' + b + '</span>' : '') + '</button>';
     }).join('') + '<div class="side-user">' + avatar(me.name) + '<div><b>' + esc(me.name) + '</b><small>' + (isAdmin() ? 'مدير النظام' : esc(c ? c.name : '')) + '</small></div><button class="icon-btn" onclick="canLeave()&&logout()" title="تسجيل خروج" aria-label="تسجيل خروج">' + IC.out + '</button></div>');
-  const tab = (id, icon, label, cls) => '<button class="' + (cls || '') + (state.page === id ? ' active' : '') + '" onclick="' + (id ? 'navigate(\'' + id + '\')' : 'toggleSidebar()') + '">' + ic(icon) + (label ? '<span>' + label + '</span>' : '') + (id === 'orders' && newOrders() ? '<span class="nav-badge rose">' + newOrders() + '</span>' : '') + '</button>';
-  $('tabbar').innerHTML = autoTranslate(tab('dashboard', 'layout-dashboard', 'الرئيسية') + tab('orders', 'file-text', 'الطلبات') + tab('newOrder', 'plus', '', 'add') + tab('centers', 'building-2', 'المراكز') + tab('', 'menu', 'القائمة'));
+  const tab = (id, icon, label, cls) => '<button class="' + (cls || '') + (state.page === id ? ' active' : '') + '" onclick="' + (id ? 'navigate(\'' + id + '\')' : 'toggleSidebar()') + '">' + ic(icon) + (label ? '<span>' + label + '</span>' : '') + (n => n ? '<span class="nav-badge rose">' + n + '</span>' : '')(id === 'orders' ? newOrders() : id === 'gocbil' ? gNews(state.seen._gocbil ?? state.seen.base).length : 0) + '</button>';
+  $('tabbar').innerHTML = autoTranslate(tab('dashboard', 'layout-dashboard', 'الرئيسية') + tab('orders', 'file-text', 'الطلبات') + tab('newOrder', 'plus', '', 'add') + tab('gocbil', 'send', 'Göçbil') + tab('', 'menu', 'القائمة'));
 }
 function renderTopbar() {
   const dark = state.theme === 'dark';
@@ -1470,9 +1537,10 @@ function showNotifications() {
   const before = state.seen._bell || 0, list = alerts().slice(0, 10), n = data.orders.filter(o => o.status === 'yeni').length, p = data.orders.filter(o => o.status === 'sorunlu').length;
   const row = (icon, txt, sub, st) => '<button class="recent-item" onclick="closeModal();navigate(\'orders\',{activeFilter:\'' + st + '\'})">' + ic(icon) + '<div class="recent-info"><div class="recent-name">' + txt + '</div><div class="recent-meta">' + sub + '</div></div></button>';
   const item = o => '<button class="recent-item' + (o.statusAt > before ? ' unread' : '') + '" onclick="viewOrder(' + o.id + ')">' + avatar(o.name) + '<div class="recent-info"><div class="recent-name">' + esc(o.name) + '</div><div class="recent-meta">' + (o.note ? esc(o.note) + ' · ' : '') + whenText(o.statusAt).replace('<br>', ' ') + '</div></div>' + statusBadge(o.status) + '</button>';
-  modal('الإشعارات', '', '<div class="recent-list">' + (isAdmin() && n ? row('inbox', n < 3 || n > 10 ? n + ' طلب جديد' : n + ' طلبات جديدة', 'بانتظار المراجعة', 'yeni') : '') + (p ? row('triangle-alert', p < 3 || p > 10 ? p + ' طلب فيه مشكلة' : p + ' طلبات فيها مشكلة', 'بدها متابعة بسرعة', 'sorunlu') : '') + '</div>'
-    + (list.length ? '<div class="info-section-title" style="margin-top:18px">آخر التغييرات</div><div class="recent-list">' + list.map(item).join('') + '</div>' : n + p ? '' : empty('ما في إشعارات جديدة', 'bell')));
-  state.seen._bell = newest(); saveSeen(); renderTopbar();
+  const g = gNews(0).slice(0, 8), gItem = o => '<button class="recent-item' + (gTime(o) > before ? ' unread' : '') + '" onclick="viewOrder(' + o.id + ')">' + avatar(o.name) + '<div class="recent-info"><div class="recent-name">' + esc(o.name) + '</div><div class="recent-meta">' + (o.gNote ? esc(o.gNote) + ' · ' : '') + whenText(gTime(o)).replace('<br>', ' ') + '</div></div>' + gBadge(o) + '</button>';
+  modal('الإشعارات', '', (g.length ? '<div class="info-section-title">Göçbil</div><div class="recent-list" style="margin-bottom:18px">' + g.map(gItem).join('') + '</div>' : '') + '<div class="recent-list">' + (isAdmin() && n ? row('inbox', n < 3 || n > 10 ? n + ' طلب جديد' : n + ' طلبات جديدة', 'بانتظار المراجعة', 'yeni') : '') + (p ? row('triangle-alert', p < 3 || p > 10 ? p + ' طلب فيه مشكلة' : p + ' طلبات فيها مشكلة', 'بدها متابعة بسرعة', 'sorunlu') : '') + '</div>'
+    + (list.length ? '<div class="info-section-title" style="margin-top:18px">آخر التغييرات</div><div class="recent-list">' + list.map(item).join('') + '</div>' : n + p + g.length ? '' : empty('ما في إشعارات جديدة', 'bell')));
+  state.seen._bell = Math.max(newest(), newestG()); saveSeen(); renderTopbar();
 }
 
 // ============= البحث =============
@@ -1544,7 +1612,8 @@ function loadSeen() { // بعد تحميل الطلبات. الوقت من ال�
   try { state.seen = JSON.parse(localStorage.getItem(seenKey())); } catch (e) {}
   state.seen = state.seen || { base: newest() }; state.fresh = new Set(); state.mine = {};
   const old = state.seen.mine || {}; state.seen.mine = {};
-  data.orders.forEach(o => { if (old[o.id] === o.statusAt) state.seen.mine[o.id] = o.statusAt; }); saveSeen();
+  const oldG = state.seen.gMine || {}; state.seen.gMine = {};
+  data.orders.forEach(o => { if (old[o.id] === o.statusAt) state.seen.mine[o.id] = o.statusAt; if (o.gAt && oldG[o.id] === o.gAt) state.seen.gMine[o.id] = o.gAt; }); saveSeen();
 }
 // اللي بتغيّره إنت مو "جديد" عليك، حتى بعد التحديث
 const isMine = o => state.mine[o.id] === o.status || state.seen.mine[o.id] === o.statusAt;
@@ -1586,10 +1655,70 @@ function goPage(d) { state.ordersPage += d; renderPage(); window.scrollTo({ top:
 function orderRow(o) {
   const act = (icon, title, fn, cls) => '<button class="tbl-act-btn ' + (cls || '') + '" title="' + title + '" aria-label="' + title + '" onclick="event.stopPropagation();' + fn + '(' + o.id + ')">' + ic(icon) + '</button>';
   return '<div class="table-row' + (isNew(o) || state.fresh.has(o.id + o.status) ? ' fresh' : '') + '" onclick="viewOrder(' + o.id + ')"><div><div class="tbl-name">' + esc(o.name) + '</div><div class="tbl-sub tbl-phone"><bdi>' + esc(o.phone) + '</bdi></div></div>'
-    + '<div class="c-pack"><div class="tbl-sub" style="color:var(--text)"><bdi>' + esc(o.speed || '—') + '</bdi></div><div class="tbl-sub"><bdi>' + esc(o.campaign) + '</bdi></div></div><div class="c-addr"><div class="tbl-sub auto" dir="auto" style="color:var(--text)">' + esc([o.address, place(o)].filter(Boolean).join(', ')) + '</div>' + (o.bbk ? '<div class="tbl-sub">BBK ' + esc(o.bbk) + '</div>' : '') + '</div><div class="c-st">' + statusBadge(o.status) + '</div>'
+    + '<div class="c-pack"><div class="tbl-sub" style="color:var(--text)"><bdi>' + esc(o.speed || '—') + '</bdi></div><div class="tbl-sub"><bdi>' + esc(o.campaign) + '</bdi></div></div><div class="c-addr"><div class="tbl-sub auto" dir="auto" style="color:var(--text)">' + esc([o.address, place(o)].filter(Boolean).join(', ')) + '</div>' + (o.bbk ? '<div class="tbl-sub">BBK ' + esc(o.bbk) + '</div>' : '') + '</div><div class="c-st">' + statusBadge(o.status) + (gState(o) && gOpen(o) ? '<div class="g-mini">' + gBadge(o) + '</div>' : '') + '</div>'
     + '<div class="c-by"><div class="tbl-sub" style="color:var(--text)">' + esc((findCenter(o.centerId) || {}).name || o.centerName || '—') + '</div>' + (o.uploadedBy && o.uploadedBy !== o.centerName ? '<div class="tbl-sub">' + esc(o.uploadedBy) + '</div>' : '') + '</div><div class="tbl-date">' + whenText(o.statusAt) + '</div>'
-    + '<div class="tbl-actions">' + act('eye', 'عرض', 'viewOrder') + (canEditOrder(o) ? act('pencil', 'تعديل', 'editOrder') : '') + (isAdmin() && DELETABLE.includes(o.status) ? act('trash-2', 'حذف', 'confirmDeleteOrder', 'del') : '') + '</div></div>';
+    + '<div class="tbl-actions">' + act('eye', 'عرض', 'viewOrder') + (!isAdmin() && !o.g && gOpen(o) ? act('send', 'ابعت على Göçbil', 'gSend') : '') + (canEditOrder(o) ? act('pencil', 'تعديل', 'editOrder') : '') + (isAdmin() && DELETABLE.includes(o.status) ? act('trash-2', 'حذف', 'confirmDeleteOrder', 'del') : '') + '</div></div>';
 }
+
+// === Göçbil: المركز بيطلب الإدخال، الإدارة بتدخّله، والزبون معه 5 ساعات يوافق ===
+const G = { '': { label: 'لسا ما انبعت', color: '#6b7280' }, istek: { label: 'بانتظار الإدخال', color: '#f59e0b' }, girildi: { label: 'بانتظار موافقة الزبون', color: '#1a6bb8' },
+  bitti: { label: 'خلص الوقت بلا موافقة', color: '#ef4444' }, sorun: { label: 'رجع بمشكلة', color: '#ef4444' }, onay: { label: 'الزبون وافق', color: '#10b981' } };
+const gOpen = o => !CLOSED.includes(o.status);
+const gLeft = o => o.gAt + GOCBIL_MS - Date.now();
+const gState = o => o.g === 'girildi' && gLeft(o) <= 0 ? 'bitti' : o.g;
+const gTime = o => gState(o) === 'bitti' ? o.gAt + GOCBIL_MS : o.gAt;
+const gBadge = o => '<span class="status-badge" style="--c:' + G[gState(o)].color + '">' + G[gState(o)].label + '</span>';
+const newestG = () => data.orders.reduce((m, o) => Math.max(m, gTime(o)), 0);
+// شو بيهم كل طرف: الإدارة الطلبات اللي بدها إدخال والموافقات، والمركز رد الإدارة وانتهاء الوقت
+const gNews = since => data.orders.filter(o => o.g && gOpen(o) && gTime(o) > since && (isAdmin() ? ['istek', 'onay'] : ['girildi', 'bitti', 'sorun', 'onay']).includes(gState(o)) && (gState(o) === 'bitti' || state.seen.gMine[o.id] !== o.gAt)).sort((a, b) => gTime(b) - gTime(a));
+const gClock = o => { const m = Math.max(1, Math.ceil(gLeft(o) / 60000)); return '<span class="g-clock' + (m <= 60 ? ' low' : '') + '">' + ic('clock') + 'باقي <bdi>' + Math.floor(m / 60) + ':' + pad(m % 60) + '</bdi></span>'; };
+function gButtons(o) {
+  if (!gOpen(o)) return '';
+  const b = (label, step, icon, cls) => '<button class="btn ' + (cls || '') + '" onclick="event.stopPropagation();' + (step === 'sorun' || step === 'iptal' ? 'gAsk' : 'gStep') + '(' + o.id + ',\'' + step + '\')">' + ic(icon) + label + '</button>', p = 'btn-primary', x = 'btn-danger';
+  const st = gState(o), yes = c => b('الزبون وافق', 'onay', 'check', c), cancel = b('إلغاء الطلب', 'iptal', 'x', x);
+  if (isAdmin()) return { '': b('دخّلته على Göçbil', 'girildi', 'check'), istek: b('دخّلته على Göçbil', 'girildi', 'check', p) + b('في مشكلة', 'sorun', 'triangle-alert', x), girildi: yes(p) + b('في مشكلة', 'sorun', 'triangle-alert', x),
+    bitti: b('دخّلته مرة تانية', 'girildi', 'refresh-cw', p) + yes(''), sorun: b('دخّلته على Göçbil', 'girildi', 'check'), onay: b('لسا ما وافق', 'istek', 'arrow-left') }[st];
+  return { '': b('ابعت على Göçbil', 'istek', 'send', p), istek: b('تراجع', '', 'arrow-left') + cancel, girildi: yes(p) + b('ابعته مرة تانية', 'istek', 'refresh-cw') + cancel,
+    bitti: b('ابعته مرة تانية', 'istek', 'refresh-cw', p) + yes('') + cancel, sorun: b('ابعته مرة تانية', 'istek', 'refresh-cw', p) + cancel, onay: '' }[st];
+}
+const gHint = o => ({ '': isAdmin() ? 'المركز لسا ما طلب إدخاله.' : 'لما الزبون يكون جاهز يعطي الموافقة، ابعته لندخّله.', istek: isAdmin() ? 'المركز بانتظارك تدخّله.' : 'وصل للإدارة. رح يجيك إشعار أول ما يدخل.', girildi: 'الزبون لازم يوافق قبل ما يخلص الوقت.',
+  bitti: 'مرقت 5 ساعات والزبون ما وافق.', sorun: '', onay: 'خلصت مرحلة Göçbil.' })[gState(o)];
+const gBox = o => '<div class="g-box"><div class="g-top">' + gBadge(o) + (gState(o) === 'girildi' && gOpen(o) ? gClock(o) : '') + '</div>' + (o.gNote ? '<div><b>السبب:</b> ' + esc(o.gNote) + '</div>' : '') + (gOpen(o) && gHint(o) ? '<div class="muted">' + gHint(o) + '</div>' : '') + '<div class="g-btns">' + gButtons(o) + '</div></div>';
+pages.gocbil = () => {
+  const tabs = isAdmin() ? ['istek', 'girildi', 'bitti', 'sorun', 'onay', ''] : ['girildi', 'bitti', 'sorun', 'istek', 'onay', ''], open = data.orders.filter(gOpen), of = k => open.filter(o => gState(o) === k);
+  if (!state.gTab) state.gTab = tabs.find(k => k && of(k).length) || tabs[0];
+  const key = state.gTab === 'none' ? '' : state.gTab, list = of(key).sort((a, b) => key === 'istek' || key === 'girildi' ? a.gAt - b.gAt : b.gAt - a.gAt || b.id - a.id); // اللي ناطر أكتر بيطلع أول
+  const pills = tabs.map(k => '<button class="filter-pill ' + (k === key ? 'active' : '') + '" onclick="setGTab(\'' + (k || 'none') + '\')"><span class="sw" style="--c:' + G[k].color + '"></span>' + G[k].label + ' <span class="count">' + of(k).length + '</span></button>').join('');
+  const row = o => '<div class="g-row" onclick="viewOrder(' + o.id + ')">' + avatar(o.name) + '<div class="g-who"><div class="recent-name">' + esc(o.name) + '</div><div class="recent-meta"><bdi>' + esc(o.phone) + '</bdi>' + (o.tc ? ' · TC <bdi>' + esc(o.tc) + '</bdi>' : '') + ' · <bdi>' + esc((findCenter(o.centerId) || {}).name || o.centerName) + '</bdi></div>' + (o.gNote ? '<div class="g-note">' + esc(o.gNote) + '</div>' : '') + '</div>'
+    + '<div class="g-when">' + (key === 'girildi' ? gClock(o) : key ? whenText(gTime(o)).replace('<br>', ' ') : showDate(o.date)) + '</div><div class="g-btns">' + gButtons(o) + '</div></div>';
+  return head('Göçbil', isAdmin() ? 'دخّل الطلبات اللي بعتتها المراكز' : 'ابعت الطلب، وبعد ما يدخل بيكون مع الزبون 5 ساعات ليوافق') + '<div class="table-wrap"><div class="table-toolbar"><div class="filter-pills">' + pills + '</div></div>'
+    + (list.slice(0, 200).map(row).join('') || empty('ما في طلبات هون', 'circle-check-big')) + '</div>';
+};
+function setGTab(k) { state.gTab = k; renderPage(); }
+const gSend = id => gStep(id, 'istek');
+async function gStep(id, step, note) {
+  const inModal = $('modalOverlay').classList.contains('open') && current && current.id === id;
+  let done = false;
+  await run(async () => {
+    const row = await db.gocbil(id, step, note || ''); saved(row); state.seen.gMine[id] = findOrder(id).gAt; saveSeen(); done = true;
+    showToast({ istek: 'انبعت للإدارة لتدخّله على Göçbil', girildi: 'تم، ووصل للمركز إن الزبون لازم يوافق', sorun: 'رجع للمركز مع السبب', onay: 'تمام، الزبون وافق', iptal: 'التغى الطلب وطلع من قائمة Göçbil', '': 'تراجعت عن الإرسال' }[step], 'success'); closeModal(); render();
+  });
+  if (!done) pullOrders().catch(() => {}); else if (inModal && step !== 'iptal') viewOrder(id);
+}
+function gAsk(id, step) {
+  const o = findOrder(id), bad = step === 'iptal';
+  modal(bad ? 'إلغاء الطلب' : 'في مشكلة', esc(o.name) + ' · ' + num(id), field('السبب', '<textarea class="form-textarea" id="gNote" maxlength="500"></textarea>') + '<div class="muted">' + (bad ? 'الطلب بيصير ملغى وبيطلع من قائمة Göçbil. إذا انحلت المشكلة، عدّله وابعته من جديد.' : 'بيرجع للمركز مع السبب، ليصلّحه ويبعته مرة تانية.') + '</div>',
+    '<button class="btn ' + (bad ? 'btn-danger solid' : 'btn-primary') + '" onclick="gAskSave(' + id + ',\'' + step + '\')">' + IC.check + (bad ? 'نعم، الغيه' : 'رجّعه للمركز') + '</button>');
+  $('gNote').focus();
+}
+function gAskSave(id, step) { const v = val('gNote'); if (!v) return showToast('اكتب السبب', 'error'); current = null; gStep(id, step, v); }
+// العداد بيمشي لحاله، وأول ما يخلص وقت طلب بيطلع إشعار
+let gTold = 0;
+setInterval(() => {
+  if (!state.me) return;
+  if (gTold && !isAdmin()) gNews(gTold).filter(o => gState(o) === 'bitti').slice(0, 3).forEach(o => { showToast(o.name + ' · ' + num(o.id), 'info', 'Göçbil: ' + G.bitti.label); waiting = true; });
+  gTold = Date.now(); if (state.page === 'gocbil') waiting = true;
+}, 30000);
 
 // === تفاصيل الطلب ===
 let current = null; // { id, attachments, history }
@@ -1610,6 +1739,7 @@ function viewOrder(id) {
     modal(esc(o.name), 'طلب ' + num(id) + ' &nbsp; ' + statusBadge(o.status),
       (o.note ? '<div class="notice bad">' + ic('triangle-alert') + '<div><b>السبب</b><br>' + esc(o.note) + '</div></div>' : '')
       + (isAdmin() ? sect('تغيير الحالة', '<div class="status-buttons">' + buttons + '</div>') : canEditOrder(o) ? '' : '<div class="notice">' + ic('lock') + '<div>لا يمكن تعديل الطلب بهذه الحالة</div></div>')
+      + (gOpen(o) || o.g ? sect('Göçbil', gBox(o)) : '')
       + sect('معلومات العميل', '<div class="info-grid">' + cell('الجوال', '<bdi>' + esc(o.phone) + '</bdi>') + cell('رقم TC', esc(o.tc)) + cell('تاريخ الميلاد', esc(o.birth)) + cell('BBK', esc(o.bbk)) + cell('العنوان', esc([o.address, place(o)].filter(Boolean).join(', ')), 1) + '</div>')
       + sect('الاشتراك', '<div class="info-grid">' + cell('الحملة', esc(o.campaign)) + cell('السرعة', '<bdi>' + esc(o.speed || '—') + '</bdi>') + cell('الموديم', o.modem === 'مع موديم' || o.modem === 'بدون موديم' ? o.modem : esc(o.modem)) + cell('للمركز', centerChain(o)) + cell('رفع بواسطة', esc(o.uploadedBy)) + cell('التاريخ', showDate(o.date)) + (o.activated ? cell('تاريخ التفعيل', showDate(o.activated)) : '') + '</div>')
       + sect('الملفات المرفقة (' + n + ')', filesHtml(false) + (n > 1 ? '<button class="btn" style="width:100%" onclick="downloadAllAttachments()">' + IC.down + 'تحميل كل الملفات</button>' : ''))
@@ -2225,7 +2355,7 @@ async function enterApp(me) {
 // تحديث لحاله بلا ما تحدّث الصفحة: السيرفر بينبّه فوراً، وإذا انقطع التنبيه منسأل كل 20 ثانية
 const livePing = () => busy ? setTimeout(livePing, 400) : pullOrders().catch(e => console.warn('live', e.message)); // إذا عم تحفظ إنت، منستنى لحد ما يخلص
 let lastFull = 0, lastBeat = 0, pulling = false, again = false, waiting = false;
-const LIST_PAGES = ['dashboard', 'orders', 'expired', 'centers', 'inventory', 'goal'];
+const LIST_PAGES = ['dashboard', 'orders', 'gocbil', 'expired', 'centers', 'inventory', 'goal'];
 const quiet = () => state.me && !busy && !$('modalOverlay').classList.contains('open') && !$('globalSearch').value && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
 function showChanges() { // ما منقطع على حدا عم يكتب أو فاتح نافذة: بيظهر أول ما يخلص
   if (!waiting || !quiet()) return;
@@ -2246,6 +2376,7 @@ async function pullOrders() {
         const old = findOrder(r.id); if (old && old.updated === r.updated_at) continue;
         replaceOrder(r); waiting = true;
         const o = findOrder(r.id); if ((!old || old.status !== o.status) && isNew(o)) news.push([o, !old]);
+        if (old && old.gAt !== o.gAt && gNews(0).includes(o)) showToast(o.name + ' · ' + num(o.id), 'info', 'Göçbil: ' + G[gState(o)].label);
       }
       if (news.length > 3) showToast(cnt(news.length, 'طلب') + ' تغيّروا', 'info'); else news.forEach(([o, add]) => showToast(o.name + ' · ' + num(o.id), 'info', add ? 'طلب جديد' : statusOf(o.status).label));
     } while (again);
